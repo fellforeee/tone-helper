@@ -1,4 +1,10 @@
-# Dev log: Tone Helper
+# Dev log: MalTu (Tone Helper)
+
+> 2026-2 YCS1003 인공지능의 이해와 활용 · Project C
+>
+> 학번: 2024106121
+>
+> 이름: NGUYEN NGOC LINH
 
 This log is the source for the video's "시행착오 / AI 활용 과정 / 배운 점" parts.
 Write an entry every time you change something, even small things. Take screenshots before and after.

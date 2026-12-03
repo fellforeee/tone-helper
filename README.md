@@ -3,6 +3,8 @@
 Turns blunt or angry messages into polite Korean or English for school and work.
 Built for foreigners in Korea. YCS1003 Project C.
 
+학번: 2024106121 · 이름: NGUYEN NGOC LINH
+
 ## Structure
 - `index.html`: the web page
 - `rewrite.mjs`: server function that calls Gemini (keeps the API key secret)

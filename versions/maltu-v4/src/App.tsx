@@ -213,7 +213,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <span>MalTu · Korean Message Tone Rewriter</span>
+          <span>MalTu · Korean Message Tone Rewriter · NGUYEN NGOC LINH (2024106121) · YCS1003</span>
           {/* v3: v2 said "never saved on our servers", which hid that messages go to Google Gemini. */}
           <span>MalTu doesn't store your messages, but they are sent to Google Gemini to make the rewrite. Don't paste private details.</span>
         </div>

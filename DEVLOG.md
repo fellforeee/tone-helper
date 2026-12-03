@@ -145,6 +145,56 @@ I also already had a full version that Gemini made in AI Studio ("MalTu").
 
 ---
 
+### MalTu v1 test result (AI Studio), 2026-12-03
+**Before it worked:** the page showed `Unexpected token '<', "<!doctype "... is not valid JSON`.
+That means the page called `/api/rewrite` but got the HTML page back, because the server wasn't running. I made the error message clearer, then asked the AI Studio agent to fix the server setup only. After that, v1 worked.
+
+**Test #1:** `팀장님 왜 또 주말에 일 시켜요?` (Korean)
+(screenshot: `v1-01.png`)
+
+Output (short): "Depending on how strongly you want to push back, here are a few polite… **1. Polite & Neutral** > "팀장님, 혹시 이번 주말에도 꼭…" … **2. Soft Pushback** … **3. Short & Professional** "팀장님, 죄송하지만…" … **Key changes made to soften the tone:** …"
+
+| Problem seen | Why it's bad |
+|---|---|
+| Markdown `**` and `>` show up as raw characters | Looks broken, can't copy-paste |
+| 3 options + explanations in English | I need ONE message to send, not a lesson |
+| Intro sentence "Depending on how strongly you want to push back…" | Not part of the message |
+| Added "죄송하지만" (I'm sorry, but…) | I never apologized. It changes my meaning (I'm not sorry, I'm tired of weekend work) |
+| It guessed the person from "팀장님" | Without that word it can't know if it's a boss or a professor |
+
+Good points: the Korean itself is natural, and the "Key changes" part is actually useful for learning. Maybe use it later as a separate "why it changed" feature (v5).
+
+**Score:** 2/5 (good Korean, but unusable as a send-ready message)
+
+**Plan for v2:**
+- Add a "Sending to" choice (professor / boss / coworker / customer / landlord / friend), each with the right speech level.
+- Prompt rules: ONE message only, plain text (no Markdown), keep my meaning, don't add apologies/promises/facts, keep numbers.
+
+---
+
+### MalTu v2: "Sending to" + prompt rules, 2026-12-03
+**What changed:** `server.ts` (new prompt + recipient list), `src/App.tsx` (new "Sending to" dropdown).
+**Prompt v2 (short):** "Rewrite the message in {language} so it can be sent as-is. It is for {recipient}. Rules: return ONLY one message, plain text, no Markdown; keep the real meaning; do NOT add apologies/promises/facts; keep numbers; use {speech level}."
+**Test results:** (fill in: run the same 10 test messages, compare with v1)
+
+| # | v1 score | v2 score | Problem seen |
+|---|---|---|---|
+| 1 | 2 | | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
+| 6 | | | |
+| 7 | | | |
+| 8 | | | |
+| 9 | | | |
+| 10 | | | |
+
+**AI mistakes found:**
+**Plan for v3:**
+
+---
+
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
 My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.

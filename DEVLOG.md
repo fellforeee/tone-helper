@@ -288,6 +288,31 @@ Users had to pick a recipient, a tone and a purpose before rewriting. Sometimes 
 
 ---
 
+### MalTu v5: Korean interface (EN / 한국어), 2026-12-03
+**Code:** `versions/maltu-v5/`. Changed: new `src/i18n.ts`, `src/App.tsx`, `src/components/Header.tsx`, `src/components/RewriterWorkspace.tsx`, `src/components/TestBenchSection.tsx`, `src/components/FaqSection.tsx`. **`server.ts` not changed** (so the server setup in AI Studio stays as it is).
+
+**Why:** the whole page was in English. A Korean friend checking the app, or a foreigner who reads Korean better than English, should be able to use it in Korean too.
+**What changed:**
+- **EN / 한국어** switch at the top right. It changes all page text: labels, buttons, example titles, FAQ, footer. It's remembered in the browser, and a Korean browser starts in Korean.
+- It is separate from "Rewrite in 한국어 / English", which is the language of the *result*.
+- In Korean mode, recipient buttons show the Korean name first (교수님, 상사…).
+- The baseline (v1) prompt stays in English on purpose, so comparisons stay fair.
+- Developer-only text (scoring log, baseline) was not translated.
+
+**Bug found while building:** the Korean title broke in the middle of a word ("차분 / 하고"). Korean text needs `word-break: keep-all` (break only at spaces). Fixed by adding it in Korean mode. Found in a screenshot.
+**To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
+
+**Test results:** (fill in)
+
+| Test | Result |
+|---|---|
+| Switch to 한국어: whole page in Korean | |
+| Reload: stays in Korean | |
+| 한국어 UI + "Rewrite in English" still gives English results | |
+| Korean friend's opinion of the UI text | |
+
+---
+
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
 My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.

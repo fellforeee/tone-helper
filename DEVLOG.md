@@ -348,6 +348,18 @@ Lesson: a correct translation is not the same as natural UI text. UI text should
 
 ---
 
+### Real cause of "Unexpected token '<'" (found by the AI Studio agent), 2026-12-04
+**What happened:** after v4/v5, rewriting failed again with `Unexpected token '<', "<!doctype "... is not valid JSON`.
+**What Claude guessed (wrong):** "the server isn't running / wasn't restarted after replacing server.ts". I believed it, because the same error had happened before.
+**What the AI Studio agent found (right):** the server WAS running. When Gemini returned an error (e.g. 503 overloaded or 403), our server passed the same status to the browser. AI Studio puts a proxy (nginx with `proxy_intercept_errors on`) in front of the app, and it **replaces responses with status 403/502/503/504 by its own HTML error page**. So the page got HTML instead of our JSON error.
+**Fix:** for those statuses the server now answers with HTTP 500 + the JSON error (and `upstreamStatus` with the real code). For 503 it shows "Gemini is busy right now… try again in a minute". Tested with a fake 503: the page gets JSON with status 500.
+This probably also explains the first `<!doctype` error in v1.
+**Lessons:**
+- Same symptom ≠ same cause. Both AIs looked at the same error; only the one that could see the real environment (proxy settings) found the cause.
+- Asking the agent "which files did you change, and what exactly?" turned a mystery fix into something I understand and could keep in my own code.
+
+---
+
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
 My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.

@@ -339,9 +339,18 @@ STRICT RULES:
       const errMessage =
         status === 429
           ? 'Free daily limit reached on every model we tried. Try again later (the limit resets about once a day).'
+          : status === 503
+          ? 'Gemini is busy right now (all models we tried were overloaded). Please try again in a minute.'
           : apiErr?.message || 'Unable to rewrite message right now. Please try again.';
-      res.status(status >= 400 && status < 600 ? status : 500).json({
+      // Fix found by the AI Studio agent: the AI Studio proxy (nginx, proxy_intercept_errors on)
+      // replaces responses with status 403/502/503/504 by its own HTML page, so the browser got
+      // "<!doctype ..." instead of our JSON. Send those upstream errors as 500 so the JSON gets through.
+      const INTERCEPTED_BY_PROXY = [403, 502, 503, 504];
+      const safeStatus =
+        status < 400 || status >= 600 || INTERCEPTED_BY_PROXY.includes(status) ? 500 : status;
+      res.status(safeStatus).json({
         error: errMessage,
+        upstreamStatus: status, // the real status from Gemini, for debugging
       });
     }
   });

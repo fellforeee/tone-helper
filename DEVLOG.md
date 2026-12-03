@@ -335,6 +335,16 @@ Lesson: a correct translation is not the same as natural UI text. UI text should
 
 **Problem when adding v5 in AI Studio:** I created the new file `i18n.tsx` in the project root instead of `src/i18n.ts`, so `App.tsx` and the components couldn't find it. The Gemini agent in AI Studio moved it into `src/`, and then the TypeScript check and the build passed. Lesson: when adding a new file, check the exact folder and name the import expects (`./i18n` from `src/App.tsx` means `src/i18n.ts(x)`).
 
+**Korean text rewritten by me (after the first Korean version):** the labels were still short and a bit stiff ("뜻 풀이 언어", "바꿀 언어"), so I rewrote all the Korean UI text myself and pasted it in: hero, labels, recipients, purposes, ready panel, example titles, FAQ.
+- Recipients: 일반 존댓말 → 일반적인 상대, 동료 → 직장 동료. Purposes: 일정 연장 → 일정 변경 · 연장 요청, 정산 · 돈 요청 → 정산 · 금액 요청.
+- Example titles describe real situations (e.g. "보증금을 돌려주지 않는 집주인"). FAQ answers are fuller and keep the honest privacy note.
+- I first wrote "입력할 메시지를 준비했어요." for the ready panel, but it sounded like the app prepared the message for you, so I kept "준비됐어요".
+- **I did NOT replace the 6 angry Korean example messages** with the polite versions I wrote. They are test inputs for "화난 한국어", so a polite input would make the test meaningless. Only the titles changed.
+- Example #10 is about arriving 20 minutes late, so its English title "Apology for missing shift" was wrong → "Apology for being late" (지각에 대한 사과).
+
+**Guided Studio / Simple Prompt switch is back:** in v4 I (with Claude) hid this switch behind dev mode together with the scoring log. But the FAQ explains the two modes, and comparing them is the main point of the project (it shows what AI gets wrong without rules). Now everyone can see the switch; only the scoring log and "Check:" hints stay in dev mode. The Simple Prompt panel also has Korean text now.
+Lesson: when hiding "developer stuff", decide item by item. The baseline switch is part of what the project shows, not just a dev tool.
+
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 
 **Test results:** (fill in)
@@ -374,34 +384,6 @@ I thought about adding a Chinese and Japanese interface (or Chinese/Japanese bac
 2. The grade is about process and reflection, not the number of features. What's missing now is the test scores and the video, and the deadline is about 12/15.
 3. Every new language adds ~50 UI strings + FAQ + example titles to maintain.
 If I continue after the class, the first one to add would be Chinese back-translation (Chinese and Vietnamese students are big groups in Korea; I should check the latest numbers), or a Vietnamese interface, which I can check myself.
-
-## v5.2: more natural Korean UI text (written by me)
-
-**Problem:** the Korean labels from v5 were short and a bit stiff ("뜻 풀이 언어", "바꿀 언어", "준비됐어요"). Some sounded like machine translation.
-
-**What I did:** I rewrote all the Korean UI text myself and pasted it in: hero, labels, recipients, purposes, ready panel, example titles, FAQ.
-- Recipient labels: 일반 존댓말 → 일반적인 상대, 동료 → 직장 동료
-- Purpose labels: 일정 연장 → 일정 변경 · 연장 요청, 정산 · 돈 요청 → 정산 · 금액 요청
-- Example titles are now real situations (e.g. "보증금을 돌려주지 않는 집주인")
-- FAQ answers are fuller and keep the honest privacy note (messages go to Google Gemini)
-
-**Decision:** I did NOT replace the 6 angry Korean example messages with the polite versions I wrote. They are test inputs for the "화난 한국어" category, so if the input is already polite, the test means nothing. Only the titles changed.
-
-**Check:** tsc + vite build passed. No server change.
-
-## v5.3: Guided Studio / Simple Prompt switch is back
-
-**Problem:** in v4 I hid the "Simple Prompt (Baseline)" switch behind dev mode. But the FAQ explains the difference between the two modes, and comparing them is the main point of my project (it shows what AI gets wrong without rules). Normal users could not see it.
-
-**Fix:**
-- The switch is visible to everyone again. Only the scoring log and the "Check:" hints stay in dev mode.
-- The Simple Prompt panel text now has Korean too (before it was English only).
-- "입력할 메시지를 준비했어요." → back to "준비됐어요" (the long one sounded like the app prepared the message for you).
-- Example #10 is about arriving 20 minutes late, not missing a shift, so I renamed it "Apology for being late (English)" / "지각에 대한 사과 (영어)".
-
-**Check:** tsc + build passed, Korean-mode screenshot checked, no page errors.
-
----
 
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.

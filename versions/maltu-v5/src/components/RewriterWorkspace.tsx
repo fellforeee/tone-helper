@@ -107,7 +107,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
         </div>
 
         <div className="flex flex-col items-start gap-1.5 md:items-end shrink-0">
-          {/* v5.3: mode switch visible to everyone again (v4 had hidden it behind ?dev=1) */}
+          {/* v5: mode switch visible to everyone again (v4 had hidden it behind ?dev=1) */}
           <div
             role="group"
             aria-label="Prompt mode"

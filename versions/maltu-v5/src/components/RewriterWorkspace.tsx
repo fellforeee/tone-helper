@@ -107,7 +107,8 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
         </div>
 
         <div className="flex flex-col items-start gap-1.5 md:items-end shrink-0">
-          {/* v5: mode switch visible to everyone again (v4 had hidden it behind ?dev=1) */}
+          {/* mode switch is a developer tool (comparing with the v1 prompt): only with ?dev=1 */}
+          {showDevTools && (
           <div
             role="group"
             aria-label="Prompt mode"
@@ -136,6 +137,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
               {t.modeSimple}
             </button>
           </div>
+          )}
           <span className="text-xs text-slate-500">
             {t.notStored}
           </span>

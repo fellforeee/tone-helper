@@ -38,6 +38,7 @@ export default function App() {
   const handleToggleDevTools = () => {
     const next = !showDevTools;
     setShowDevTools(next);
+    if (!next) setPromptMode('guided'); // leaving dev mode: back to the normal rewriter
     try {
       localStorage.setItem('maltu_dev', next ? '1' : '0');
     } catch {
@@ -236,7 +237,7 @@ export default function App() {
           onResetDevlog={handleResetDevlog}
         />
 
-        <FaqSection t={t} uiLang={uiLang} />
+        <FaqSection t={t} uiLang={uiLang} showDevTools={showDevTools} />
       </main>
 
       <footer className="border-t border-slate-200 bg-white">

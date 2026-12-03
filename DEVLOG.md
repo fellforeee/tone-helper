@@ -342,8 +342,8 @@ Lesson: a correct translation is not the same as natural UI text. UI text should
 - **I did NOT replace the 6 angry Korean example messages** with the polite versions I wrote. They are test inputs for "화난 한국어", so a polite input would make the test meaningless. Only the titles changed.
 - Example #10 is about arriving 20 minutes late, so its English title "Apology for missing shift" was wrong → "Apology for being late" (지각에 대한 사과).
 
-**Guided Studio / Simple Prompt switch is back:** in v4 I (with Claude) hid this switch behind dev mode together with the scoring log. But the FAQ explains the two modes, and comparing them is the main point of the project (it shows what AI gets wrong without rules). Now everyone can see the switch; only the scoring log and "Check:" hints stay in dev mode. The Simple Prompt panel also has Korean text now.
-Lesson: when hiding "developer stuff", decide item by item. The baseline switch is part of what the project shows, not just a dev tool.
+**Guided Studio / Simple Prompt switch: shown, then hidden again:** I first asked to show this switch to everyone, because the FAQ talks about it. Then I changed my mind: normal users only need Guided Studio, and Simple Prompt is for my own comparison with v1. Final: the switch AND the FAQ question about it appear only in dev mode (`?dev=1` or 5 clicks on the logo). The Simple Prompt panel now has Korean text too.
+Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FAQ question instead of showing the developer switch.
 
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 

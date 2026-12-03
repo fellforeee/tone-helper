@@ -2,8 +2,15 @@ import React from 'react';
 import { FAQ_ITEMS } from '../data/presets';
 import { FAQ_KO, UiText } from '../i18n';
 
-export const FaqSection: React.FC<{ t: UiText; uiLang: 'en' | 'ko' }> = ({ t, uiLang }) => {
-  const items = uiLang === 'ko' ? FAQ_KO : FAQ_ITEMS;
+export const FaqSection: React.FC<{ t: UiText; uiLang: 'en' | 'ko'; showDevTools: boolean }> = ({
+  t,
+  uiLang,
+  showDevTools,
+}) => {
+  // the Guided Studio / Simple Prompt question is only shown in dev mode, like the switch itself
+  const items = (uiLang === 'ko' ? FAQ_KO : FAQ_ITEMS).filter(
+    (item) => showDevTools || !item.q.includes('Simple Prompt'),
+  );
   return (
     <section
       id="faq"

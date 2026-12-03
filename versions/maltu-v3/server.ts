@@ -92,12 +92,43 @@ async function runWithRetry<T>(fn: () => Promise<T>, retries = 2): Promise<T> {
     } catch (err: unknown) {
       lastError = err;
       const status = (err as { status?: number })?.status;
-      if (status === 400 || status === 401 || status === 403 || status === 404) {
+      // 429 = quota used up: waiting a few seconds won't help, so let the caller try another model.
+      if (status === 400 || status === 401 || status === 403 || status === 404 || status === 429) {
         throw err;
       }
       if (attempt < retries) {
         await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
       }
+    }
+  }
+  throw lastError;
+}
+
+// v3: free tier = about 20 requests per day PER MODEL. If one model is used up (429),
+// try the next one (same idea as the class notebooks).
+const MODEL_CANDIDATES = [
+  'gemini-4-hydrogen',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-latest',
+];
+
+async function generateWithFallback<T>(
+  call: (model: string) => Promise<T>
+): Promise<{ response: T; model: string }> {
+  let lastError: unknown;
+  for (const model of MODEL_CANDIDATES) {
+    try {
+      const response = await runWithRetry(() => call(model));
+      return { response, model };
+    } catch (err: unknown) {
+      lastError = err;
+      const e = err as { status?: number; message?: string };
+      // A bad key fails the same way for every model: stop.
+      if (e?.status === 401 || e?.status === 403 || /API key not valid/i.test(e?.message ?? '')) {
+        throw err;
+      }
+      console.log(`[${model}] failed (${e?.status ?? '?'}), trying the next model`);
     }
   }
   throw lastError;
@@ -199,9 +230,9 @@ async function startServer() {
 
       if (mode === 'baseline') {
         const naivePrompt = `Make this message polite in ${outputLanguage}: ${message}`;
-        const response = await runWithRetry(() =>
+        const { response, model: modelUsed } = await generateWithFallback((model) =>
           ai.models.generateContent({
-            model: 'gemini-4-hydrogen',
+            model,
             contents: naivePrompt,
             config: {
               thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
@@ -213,6 +244,7 @@ async function startServer() {
         res.json({
           mode: 'baseline',
           promptSent: naivePrompt,
+          modelUsed,
           rawOutput: rawOutput || 'No response returned by the model.',
         });
         return;
@@ -236,14 +268,14 @@ STRICT RULES:
 6. PURPOSE: Frame the message for this goal:
    - ${PURPOSE_DESCRIPTIONS[purpose]}
 7. THREE DISTINCT VARIATIONS:
-   - shortKorean (짧게): Ready-to-send 1–2 sentence KakaoTalk/SMS message.
-   - fullKorean (자세히): Complete message with greeting, clear context, and polite closing.
-   - alternativeKorean (다른 표현): A genuinely different phrasing angle (different sentence structure or framing, not just swapping one word).
+   - shortText (짧게): Ready-to-send 1–2 sentence KakaoTalk/SMS message.
+   - fullText (자세히): Complete message with greeting, clear context, and polite closing.
+   - alternativeText (다른 표현): A genuinely different phrasing angle (different sentence structure or framing, not just swapping one word).
 8. EXPLANATION LANGUAGE: Write shortBackTranslation, fullBackTranslation, alternativeBackTranslation, and every item in whyBullets in ${targetExplanationLanguage}. If the output is Korean, keep Korean terms quoted in Hangul inside whyBullets so the user learns why specific words or endings changed. If the output language and the explanation language are the same, the back-translation can simply restate the meaning in plain words.`;
 
-      const response = await runWithRetry(() =>
+      const { response, model: modelUsed } = await generateWithFallback((model) =>
         ai.models.generateContent({
-          model: 'gemini-4-hydrogen',
+          model,
           contents: `Rewrite this original message according to the rules:\n\n"""\n${message}\n"""`,
           config: {
             systemInstruction,
@@ -295,6 +327,7 @@ STRICT RULES:
             backTranslation: parsed.alternativeBackTranslation,
           },
         ],
+        modelUsed,
         whyBullets: Array.isArray(parsed.whyBullets) ? parsed.whyBullets : [],
         preservedFacts: Array.isArray(parsed.preservedFacts) ? parsed.preservedFacts : [],
       });
@@ -302,7 +335,9 @@ STRICT RULES:
       const apiErr = err as { status?: number; message?: string };
       const status = typeof apiErr?.status === 'number' ? apiErr.status : 500;
       const errMessage =
-        apiErr?.message || 'Unable to rewrite message right now. Please try again.';
+        status === 429
+          ? 'Free daily limit reached on every model we tried. Try again later (the limit resets about once a day).'
+          : apiErr?.message || 'Unable to rewrite message right now. Please try again.';
       res.status(status >= 400 && status < 600 ? status : 500).json({
         error: errMessage,
       });

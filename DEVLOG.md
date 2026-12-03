@@ -233,6 +233,17 @@ Good points: the Korean itself is natural, and the "Key changes" part is actuall
 | 2 | | | |
 | 3 | | | |
 
+**Problem while testing v3: free daily limit (HTTP 429)**
+After about 20 rewrites, every request failed:
+`429 RESOURCE_EXHAUSTED … Generate content requests per day limit exceeded on Free Tier … limit: 20, model: gemini-4-hydrogen … retry in 16h37m`
+(screenshot: `error-429-quota.png`)
+- **Why:** the free tier allows only **20 requests per day per model**. Testing 10 messages × 2 modes (baseline + guided) = 20, exactly the limit.
+- **Fix:** the limit is *per model*, so the server now tries `gemini-4-hydrogen` → `gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-flash-latest` (same idea as the fallback list in the class notebooks). It no longer wastes time retrying a 429, and if every model is used up it shows a clear message instead of the raw error.
+- Tested with a fake 429 on the first model: the request still worked using `gemini-3.5-flash`.
+- **Lesson:** free APIs have limits. Plan tests (don't spam the button), and design a fallback. Note: answers from different models can differ a little, so write down which model produced each test result (the server now returns `modelUsed`).
+
+**Bug I (with the AI) introduced in v3:** when I renamed the fields from `shortKorean` to `shortText` (so they can be English), rule 7 in the prompt still used the old names. The AI found it while adding the fallback. Fixed. Lesson: when renaming something, search for every place it's used.
+
 **Native speaker check of "why it changed" notes:** (who checked, what was wrong)
 **Plan for v4:**
 

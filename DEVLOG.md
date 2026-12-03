@@ -172,12 +172,26 @@ Good points: the Korean itself is natural, and the "Key changes" part is actuall
 
 ---
 
-### MalTu v2: "Sending to" + prompt rules, 2026-12-03
-**What changed:** `server.ts` (new prompt + recipient list), `src/App.tsx` (new "Sending to" dropdown).
-**Prompt v2 (short):** "Rewrite the message in {language} so it can be sent as-is. It is for {recipient}. Rules: return ONLY one message, plain text, no Markdown; keep the real meaning; do NOT add apologies/promises/facts; keep numbers; use {speech level}."
-**Test results:** (fill in: run the same 10 test messages, compare with v1)
+### MalTu v2: the full version Gemini made in AI Studio, 2026-12-03
+**What it is:** the original MalTu from AI Studio (code in `versions/maltu-v2-original/`).
+**How it was made:** (fill in honestly: the real prompt from AI Studio's chat history, OR `v2-upgrade-prompt.md` if I actually sent it)
+**New in v2:**
+- Recipient (교수님 / 상사 / 집주인·고객센터 / 친구), with the right speech level
+- Tone 부드럽게 / 담백하게 / 단호하게, purpose (거절, 연장, 사과, 불만, 돈 요청, 추가 업무 거절)
+- 3 versions 짧게 / 자세히 / 다른 표현, each with a back-translation (English / Vietnamese / Korean)
+- "Why it changed" bullets and a list of numbers/dates kept exactly
+- Strict rules: no invented facts or apologies, keep the real request/refusal
+- Baseline mode = the v1 prompt, for before/after comparison; test bench to score 1–5
 
-| # | v1 score | v2 score | Problem seen |
+**Fixes v1's problems?** (check with the same message `팀장님 왜 또 주말에 일 시켜요?`)
+- [ ] No raw Markdown
+- [ ] Clear versions to copy, no intro sentence
+- [ ] No added apology
+- [ ] Right speech level for the chosen recipient
+
+**Test results:** (same 10 test messages, baseline vs guided)
+
+| # | v1 (baseline) | v2 (guided) | Problem seen |
 |---|---|---|---|
 | 1 | 2 | | |
 | 2 | | | |
@@ -190,8 +204,37 @@ Good points: the Korean itself is natural, and the "Key changes" part is actuall
 | 9 | | | |
 | 10 | | | |
 
-**AI mistakes found:**
-**Plan for v3:**
+**Problems found when reviewing v2 (→ v3):**
+1. It can only write Korean. I want English too.
+2. "Landlord / Service" mixes landlord, customer service and vendors. There is no Coworker, and no Customer (when *I* serve a customer).
+3. The footer says "never saved on our servers" and the FAQ says "No" to "are messages saved?". The server doesn't store them, but the text IS sent to Google Gemini, and on the free tier Google may use it. So the AI-written text was misleading. **This is an AI mistake I found.**
+4. The "why it changed" notes are written by AI and could be wrong. Nothing on the page says so. → I also need a native Korean speaker to check some of them.
+
+---
+
+### MalTu v3: fixes from the v2 review, 2026-12-03
+**Code:** `versions/maltu-v3/`. Changed files: `server.ts`, `src/App.tsx`, `src/types/rewrite.ts`, `src/data/presets.ts`, `src/components/RewriterWorkspace.tsx`.
+
+| v2 problem | v3 fix |
+|---|---|
+| Korean only | New "Rewrite in 한국어 / English" switch. Prompt and baseline both use the chosen language. English uses politeness that fits the recipient. |
+| Missing recipients | 6 recipients: Professor, Boss, **Coworker**, **Customer/Client**, Landlord/Service, Friend. Each with its own speech-level rule. |
+| Misleading privacy text | Footer, FAQ and header now say: MalTu doesn't store messages, but they are sent to Google Gemini; don't paste private details. |
+| AI notes might be wrong | Small warning under "Why it changed": "written by AI and can be wrong, check with a native speaker". |
+| (extra) Markdown in answers, seen in v1 | Prompt rule: plain text only inside the 3 versions. |
+
+**Small bug while building v3:** the new label "Landlord / Service · 집주인 · 고객센터" was too long and got cut off ("Landlord / S…"). I found it in a screenshot and shortened it to "집주인".
+
+**Test results:** (same 10 messages + try English output and the new recipients)
+
+| # | v2 | v3 | Problem seen |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+
+**Native speaker check of "why it changed" notes:** (who checked, what was wrong)
+**Plan for v4:**
 
 ---
 

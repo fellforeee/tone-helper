@@ -62,98 +62,98 @@ const en = {
 
 export type UiText = typeof en;
 
+// v5.1: Korean rewritten to sound like a real Korean app (shorter, 해요체, less "translated").
 const ko: UiText = {
-  navRewriter: '메시지 다듬기',
+  navRewriter: '다듬기',
   navExamples: '예시',
   navTestCases: '테스트 케이스',
   navLog: '평가 기록',
   navFaq: '자주 묻는 질문',
-  loadSample: '예시 불러오기',
+  loadSample: '예시 보기',
 
-  heroTitle: '화난 한국어나 서툰 외국어 초안을 차분하고 정확한 한국어·영어로 바꿔 드려요.',
-  heroSub: '한국어 높임말 수준에 맞추고, 숫자는 그대로 지키고, 뜻을 다시 번역해 보여 주니 무엇을 보내는지 정확히 알 수 있어요.',
-  notStored: 'MalTu는 메시지를 저장하지 않아요 · 실시간 변환',
+  heroTitle: '욱해서 쓴 메시지, 보내기 전에 다듬어 드려요',
+  heroSub: '받는 사람에 맞는 존댓말로 바꾸고, 날짜·금액은 그대로 지켜요. 무슨 뜻인지 번역도 같이 보여 드려요.',
+  notStored: '메시지는 저장하지 않아요',
 
-  originalMessage: '원래 메시지 (한국어 또는 다른 언어)',
-  tryAnother: '다른 예시 보기',
+  originalMessage: '보내려던 메시지',
+  tryAnother: '다른 예시',
   clear: '지우기',
-  keepsFacts: '날짜, 금액, 약속은 그대로 유지돼요',
-  sendingTo: '받는 사람 (높임말 수준)',
+  keepsFacts: '날짜·금액·약속은 바꾸지 않아요',
+  sendingTo: '받는 사람',
   tone: '말투',
   purpose: '목적',
   rewriteIn: '결과 언어',
-  backTranslation: '뜻 풀이 · 설명 언어',
-  rewriteButton: (lang: string) => `자연스러운 ${lang}로 바꾸기`,
-  rewriting: (lang: string) => `${lang}로 바꾸는 중...`,
+  backTranslation: '설명 언어',
+  rewriteButton: (lang: string) => `${lang}로 다듬기`,
+  rewriting: () => '다듬는 중...',
   langKorean: '한국어',
   langEnglish: '영어',
 
-  rewriteFailed: '변환에 실패했어요',
-  readyToRewrite: '준비 완료',
-  readyTitle: '세 가지 버전, 높임말 확인, 뜻 풀이',
-  readyDesc: '화가 난 카톡 초안을 붙여 넣거나, 하고 싶은 말을 영어나 베트남어로 써 보세요. 이렇게 받아요:',
-  readyShort: '카톡이나 문자로 바로 보낼 수 있는 짧은 답장.',
-  readyFull: '인사, 상황 설명, 마무리까지 갖춘 메시지.',
-  readyAlt: '같은 내용을 다르게 표현한 자연스러운 버전.',
+  rewriteFailed: '앗, 다듬지 못했어요',
+  readyToRewrite: '준비됐어요',
+  readyTitle: '이렇게 바꿔 드려요',
+  readyDesc: '화난 카톡 초안을 붙여 넣거나, 하고 싶은 말을 영어나 베트남어로 써 보세요.',
+  readyShort: '카톡·문자로 바로 보내기 좋은 짧은 버전',
+  readyFull: '인사부터 마무리까지 갖춘 버전',
+  readyAlt: '같은 내용을 다르게 말한 버전',
 
-  input: '입력',
+  input: '입력 언어',
   copy: '복사',
-  copied: '복사됨',
+  copied: '복사했어요',
   meaning: '뜻: ',
-  whyChanged: '이렇게 바꾼 이유',
-  aiWarning: '이 설명은 AI가 쓴 것이라 틀릴 수 있어요. 중요한 메시지는 원어민에게 한 번 확인해 보세요.',
-  factsPreserved: '그대로 유지한 정보:',
+  whyChanged: '이렇게 바꿨어요',
+  aiWarning: 'AI가 쓴 설명이라 틀릴 수 있어요. 중요한 메시지는 한국인 친구에게 한 번 물어보세요.',
+  factsPreserved: '그대로 둔 정보:',
 
   examplesTitle: '예시 메시지',
-  examplesSub: '뭐라고 써야 할지 모르겠다면, 예시의 "불러오기"를 눌러 보세요.',
+  examplesSub: '뭐라고 쓸지 막막하다면 예시를 불러와 보세요.',
   load: '불러오기',
   filterAll: '전체 (10)',
-  filterKo: '화난 한국어 → 정중하게 (6)',
+  filterKo: '화난 한국어 (6)',
   filterForeign: '외국어 초안 (4)',
 
   faqTitle: '자주 묻는 질문',
-  faqSub: '높임말 수준, 정보 유지, 프롬프트 비교가 어떻게 작동하는지 알아보세요.',
+  faqSub: '궁금한 점을 모아 봤어요.',
 
-  footerPrivacy:
-    'MalTu는 메시지를 저장하지 않지만, 변환을 위해 Google Gemini로 전송돼요. 개인 정보는 붙여 넣지 마세요.',
+  footerPrivacy: '메시지는 저장하지 않지만, 다듬기 위해 Google Gemini로 보내져요. 개인 정보는 넣지 마세요.',
 };
 
 export const UI: Record<UiLang, UiText> = { en, ko };
 
 // Korean names for things that live in data/presets.ts
 export const TEST_TITLE_KO: Record<string, string> = {
-  'Landlord deposit delay': '집주인 보증금 반환 지연',
-  'Frustrated professor deadline ask': '교수님께 마감 문의 (답답한 마음)',
-  'Weekend extra work refusal': '주말 추가 근무 거절',
+  'Landlord deposit delay': '보증금을 안 돌려주는 집주인',
+  'Frustrated professor deadline ask': '교수님께 과제 마감 문의',
+  'Weekend extra work refusal': '주말 출근 거절',
   'Team project free-rider': '팀플 무임승차',
-  'Delivery refund complaint': '배달 환불 불만',
-  'Declining sudden schedule change': '갑작스러운 일정 변경 거절',
-  'Professor extension (English draft)': '교수님께 기한 연장 요청 (영어 초안)',
-  'Heater repair request (English draft)': '난방 수리 요청 (영어 초안)',
-  'Splitting group dinner cost (Vietnamese)': '회식비 나누기 (베트남어 초안)',
-  'Apology for missing shift (English)': '근무 빠진 것 사과 (영어 초안)',
+  'Delivery refund complaint': '배달 환불 요청',
+  'Declining sudden schedule change': '갑자기 바뀐 일정 거절',
+  'Professor extension (English draft)': '교수님께 마감 연장 부탁 (영어)',
+  'Heater repair request (English draft)': '보일러 수리 요청 (영어)',
+  'Splitting group dinner cost (Vietnamese)': '모임 밥값 나누기 (베트남어)',
+  'Apology for missing shift (English)': '알바 결근 사과 (영어)',
 };
 
 export const CATEGORY_KO: Record<string, string> = {
-  'Korean Mad to Normal': '화난 한국어 → 정중하게',
-  'Foreign Draft to Korean': '외국어 초안 → 한국어',
+  'Korean Mad to Normal': '화난 한국어 → 존댓말',
+  'Foreign Draft to Korean': '외국어 → 한국어',
 };
 
 export const FAQ_KO: { q: string; a: string }[] = [
   {
-    q: '왜 높임말 수준이 그렇게 중요한가요?',
-    a: '교수님이나 상사에게 반말이나 퉁명스러운 해요체를 보내면 의도와 달리 무례하게 들릴 수 있고, 친한 친구에게 너무 딱딱한 하십시오체를 쓰면 거리감이 느껴져요. 받는 사람을 고르면 어미와 높임 표현이 자동으로 맞춰져요.',
+    q: '존댓말 수준이 왜 중요해요?',
+    a: '교수님이나 상사에게 반말이나 퉁명스러운 말투를 쓰면, 그럴 뜻이 없어도 무례하게 들릴 수 있어요. 반대로 친한 친구에게 너무 딱딱하게 쓰면 어색하고요. 받는 사람만 고르면 말끝과 높임 표현을 알아서 맞춰 드려요.',
   },
   {
-    q: '화난 한국어를 그대로 붙여 넣어도 되나요?',
-    a: '네. 퉁명스럽거나 짜증 섞인 말, 비속어나 느낌표가 많은 카톡 초안도 괜찮아요. MalTu가 공격적인 표현은 빼고, 날짜·금액·하고 싶은 요구는 그대로 지켜 줘요.',
+    q: '화난 말투 그대로 붙여 넣어도 돼요?',
+    a: '네, 괜찮아요. 짜증 섞인 말이나 욕, 느낌표가 많은 카톡도 그대로 넣어 보세요. 날 선 표현은 빼고, 날짜·금액·하고 싶은 말은 그대로 남겨요.',
   },
   {
-    q: 'Guided Studio와 Simple Prompt는 뭐가 다른가요?',
-    a: 'Guided Studio는 받는 사람에 맞는 높임말, 말투, 세 가지 길이, 정보 유지 규칙을 지켜요. Simple Prompt는 한 줄짜리 기본 지시만 보내서, AI가 흔히 하는 실수(높임말 오류, 없던 사과 추가 등)를 비교해 볼 수 있어요.',
+    q: 'Guided Studio랑 Simple Prompt는 뭐가 달라요?',
+    a: 'Guided Studio는 받는 사람, 말투, 목적에 맞춰 세 가지 버전을 만들어요. Simple Prompt는 아주 간단한 지시만 보내서, AI가 흔히 하는 실수(높임말 틀리기, 없던 사과 넣기 등)와 비교해 볼 때 써요.',
   },
   {
     q: '제 메시지가 저장되나요?',
-    a: 'MalTu는 메시지를 어떤 데이터베이스에도 저장하지 않아요. 다만 변환을 위해 메시지가 Google Gemini로 전송되고, 무료 요금제에서는 Google이 서비스 개선에 사용할 수 있어요. 그러니 이름, 전화번호, 주소, 계좌번호 같은 개인 정보는 붙여 넣지 마세요. 평가 표는 내 브라우저에만 남아요.',
+    a: 'MalTu는 메시지를 따로 저장하지 않아요. 다만 다듬기 위해 Google Gemini로 보내지고, 무료 요금제에서는 Google이 서비스 개선에 쓸 수 있어요. 그러니 이름, 전화번호, 주소, 계좌번호 같은 개인 정보는 넣지 마세요. 평가 기록은 내 브라우저에만 남아요.',
   },
 ];

@@ -300,6 +300,23 @@ Users had to pick a recipient, a tone and a purpose before rewriting. Sometimes 
 - Developer-only text (scoring log, baseline) was not translated.
 
 **Bug found while building:** the Korean title broke in the middle of a word ("차분 / 하고"). Korean text needs `word-break: keep-all` (break only at spaces). Fixed by adding it in Korean mode. Found in a screenshot.
+**v5.1, my feedback on the Korean text:** "not natural enough, and the title is way too long for Korean."
+The first Korean text was a word-for-word translation of the English (e.g. title: "화난 한국어나 서툰 외국어 초안을 차분하고 정확한 한국어·영어로 바꿔 드려요", which took 2 lines).
+Rewrote it the way Korean apps actually talk: short, 해요체, natural words instead of translated ones.
+
+| Before (v5) | After (v5.1) |
+|---|---|
+| 화난 한국어나 서툰 외국어 초안을 차분하고 정확한 한국어·영어로 바꿔 드려요 | 욱해서 쓴 메시지, 보내기 전에 다듬어 드려요 |
+| 원래 메시지 (한국어 또는 다른 언어) | 보내려던 메시지 |
+| 받는 사람 (높임말 수준) | 받는 사람 |
+| 자연스러운 한국어로 바꾸기 | 한국어로 다듬기 |
+| 변환에 실패했어요 | 앗, 다듬지 못했어요 |
+| 이렇게 바꾼 이유 | 이렇게 바꿨어요 |
+| 집주인 보증금 반환 지연 | 보증금을 안 돌려주는 집주인 |
+
+Lesson: a correct translation is not the same as natural Korean. AI first translated literally; I had to ask for "how a Korean app would say it".
+Only `src/i18n.ts` changed.
+
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 
 **Test results:** (fill in)

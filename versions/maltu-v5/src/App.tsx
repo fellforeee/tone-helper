@@ -43,7 +43,6 @@ export default function App() {
     } catch {
       // ignore storage errors
     }
-    if (!next) setPromptMode('guided'); // leaving dev mode: back to the normal rewriter
   };
 
   // v5: interface language, remembered in this browser. Korean browsers start in Korean.

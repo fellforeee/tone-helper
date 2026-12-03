@@ -389,6 +389,18 @@ If I continue after the class, the first one to add would be Chinese back-transl
 
 **Check:** tsc + vite build passed. No server change.
 
+## v5.3: Guided Studio / Simple Prompt switch is back
+
+**Problem:** in v4 I hid the "Simple Prompt (Baseline)" switch behind dev mode. But the FAQ explains the difference between the two modes, and comparing them is the main point of my project (it shows what AI gets wrong without rules). Normal users could not see it.
+
+**Fix:**
+- The switch is visible to everyone again. Only the scoring log and the "Check:" hints stay in dev mode.
+- The Simple Prompt panel text now has Korean too (before it was English only).
+- "입력할 메시지를 준비했어요." → back to "준비됐어요" (the long one sounded like the app prepared the message for you).
+- Example #10 is about arriving 20 minutes late, not missing a shift, so I renamed it "Apology for being late (English)" / "지각에 대한 사과 (영어)".
+
+**Check:** tsc + build passed, Korean-mode screenshot checked, no page errors.
+
 ---
 
 ## Roadmap (ideas, update as you go)

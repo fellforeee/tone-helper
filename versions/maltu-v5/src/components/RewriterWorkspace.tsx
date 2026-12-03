@@ -107,8 +107,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
         </div>
 
         <div className="flex flex-col items-start gap-1.5 md:items-end shrink-0">
-          {/* v4: baseline (v1 prompt) is for comparing versions, so only with ?dev=1 */}
-          {showDevTools && (
+          {/* v5.3: mode switch visible to everyone again (v4 had hidden it behind ?dev=1) */}
           <div
             role="group"
             aria-label="Prompt mode"
@@ -123,7 +122,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Guided Studio
+              {t.modeGuided}
             </button>
             <button
               type="button"
@@ -134,10 +133,9 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Simple Prompt (Baseline)
+              {t.modeSimple}
             </button>
           </div>
-          )}
           <span className="text-xs text-slate-500">
             {t.notStored}
           </span>
@@ -348,10 +346,10 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
           ) : (
             <div className="mt-5 border-t border-slate-100 pt-5">
               <p className="text-xs font-semibold text-slate-800">
-                Baseline Prompt Preview
+                {t.baselineTitle}
               </p>
               <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                This mode sends a minimal one-line instruction with no recipient, tone, or fact-preservation rules so you can observe typical unguided model errors.
+                {t.baselineDesc}
               </p>
               <pre className="mt-2.5 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-700 whitespace-pre-wrap">
                 {`Make this message polite in ${outputNameEn}: ${message.trim() || '{your message}'}`}
@@ -373,7 +371,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                   <span>
                     {promptMode === 'guided'
                       ? t.rewriteButton(outputName)
-                      : 'Run Simple Baseline Prompt'}
+                      : t.runBaseline}
                   </span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </>
@@ -464,10 +462,10 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
                 <div className="flex items-center gap-2 text-xs text-slate-600">
                   <span className="font-semibold text-slate-900">
-                    Simple Prompt Output
+                    {t.baselineOutput}
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span>Unstructured baseline</span>
+                  <span>{t.baselineNote}</span>
                 </div>
                 <button
                   type="button"
@@ -477,12 +475,12 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                   {copiedId === 'baseline' ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                      <span>Copied</span>
+                      <span>{t.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copy raw output</span>
+                      <span>{t.copy}</span>
                     </>
                   )}
                 </button>

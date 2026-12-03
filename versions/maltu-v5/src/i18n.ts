@@ -14,6 +14,13 @@ const en = {
   heroSub:
     'Calibrated for Korean speech levels, strict number preservation, and clear back-translations so you know exactly what you send.',
   notStored: 'Not stored by MalTu · Real-time rewrite',
+  modeGuided: 'Guided Studio',
+  modeSimple: 'Simple Prompt',
+  baselineTitle: 'Simple Prompt preview',
+  baselineDesc: 'This mode sends only a one-line instruction, with no recipient, tone or fact-keeping rules, so you can see the mistakes AI makes without guidance.',
+  runBaseline: 'Run Simple Prompt',
+  baselineOutput: 'Simple Prompt result',
+  baselineNote: 'No rules applied',
 
   originalMessage: 'Original message (Korean or any language)',
   tryAnother: 'Try another sample',
@@ -75,6 +82,13 @@ const ko: UiText = {
   heroTitle: '욱해서 쓴 메시지도 정중하게 바꿔 드려요',
   heroSub: '상대방과 상황에 어울리는 말투로 메시지를 다듬어 드려요. 날짜와 금액 등 중요한 내용은 그대로 유지하고, 메시지의 의미도 함께 설명해 드려요.',
   notStored: '입력한 메시지는 저장되지 않아요.',
+  modeGuided: 'Guided Studio',
+  modeSimple: 'Simple Prompt',
+  baselineTitle: 'Simple Prompt 미리 보기',
+  baselineDesc: '받는 사람, 말투, 핵심 정보 유지 같은 규칙 없이 한 줄 명령만 보내요. 아무 안내 없이 AI가 어떤 실수를 하는지 확인할 수 있어요.',
+  runBaseline: 'Simple Prompt로 실행하기',
+  baselineOutput: 'Simple Prompt 결과',
+  baselineNote: '규칙 없이 생성됨',
 
   originalMessage: '보내고 싶은 메시지',
   tryAnother: '예시 불러오기',
@@ -91,7 +105,7 @@ const ko: UiText = {
   langEnglish: '영어',
 
   rewriteFailed: '변환하지 못했어요',
-  readyToRewrite: '입력할 메시지를 준비했어요.',
+  readyToRewrite: '준비됐어요',
   readyTitle: '세 가지 버전으로 확인해 보세요',
   readyDesc: '화가 나서 쓴 카카오톡 메시지부터 영어·베트남어로 작성한 초안까지, 원문 그대로 입력하면 돼요.',
   readyShort: '카카오톡이나 문자로 바로 보내기 좋은 간결한 버전',
@@ -132,7 +146,7 @@ export const TEST_TITLE_KO: Record<string, string> = {
   'Professor extension (English draft)': '교수님께 제출 기한 연장 요청 (영어)',
   'Heater repair request (English draft)': '난방 고장 수리 요청 (영어)',
   'Splitting group dinner cost (Vietnamese)': '식사비 정산 요청 (베트남어)',
-  'Apology for missing shift (English)': '지각에 대한 사과 (영어)',
+  'Apology for being late (English)': '지각에 대한 사과 (영어)',
 };
 
 export const CATEGORY_KO: Record<string, string> = {

@@ -229,7 +229,7 @@ export const TEST_CASES: TestCaseItem[] = [
     id: 'tc-10',
     number: 10,
     category: 'Foreign Draft to Korean',
-    title: 'Apology for missing shift (English)',
+    title: 'Apology for being late (English)',
     recipient: 'boss',
     tone: 'soft',
     purpose: 'apology',

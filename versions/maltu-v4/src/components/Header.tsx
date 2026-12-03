@@ -42,22 +42,20 @@ export const Header: React.FC<HeaderProps> = ({ onLoadSample, showDevTools, onTo
           >
             Rewriter
           </a>
-          {/* v4: developer tools only with ?dev=1 */}
-          {showDevTools && (
-            <>
           <a
             href="#test-cases"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
-            Test Cases
+            {showDevTools ? 'Test Cases' : 'Examples'}
           </a>
+          {/* v4: the scoring log is a developer tool, only in dev mode */}
+          {showDevTools && (
           <a
             href="#devlog"
             className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             Evaluation Log
           </a>
-            </>
           )}
           <a
             href="#faq"

@@ -197,16 +197,13 @@ export default function App() {
           onLoadNextSample={handleLoadNextSample}
         />
 
-        {showDevTools && (
-
         <TestBenchSection
+          showDevTools={showDevTools}
           onSelectTestCase={handleLoadSample}
           devlog={devlog}
           onUpdateDevlog={handleUpdateDevlog}
           onResetDevlog={handleResetDevlog}
         />
-
-        )}
 
         <FaqSection />
       </main>

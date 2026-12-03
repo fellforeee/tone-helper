@@ -11,6 +11,7 @@ interface TestBenchSectionProps {
     patch: Partial<Omit<DevlogEntry, 'caseId'>>
   ) => void;
   onResetDevlog: () => void;
+  showDevTools: boolean;
 }
 
 export const TestBenchSection: React.FC<TestBenchSectionProps> = ({
@@ -18,6 +19,7 @@ export const TestBenchSection: React.FC<TestBenchSectionProps> = ({
   devlog,
   onUpdateDevlog,
   onResetDevlog,
+  showDevTools,
 }) => {
   const [filter, setFilter] = useState<'all' | 'ko' | 'foreign'>('all');
   const [copiedMd, setCopiedMd] = useState(false);
@@ -72,10 +74,12 @@ export const TestBenchSection: React.FC<TestBenchSectionProps> = ({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-6">
           <div>
             <h2 className="font-display text-xl font-bold tracking-tight text-slate-900">
-              10 Standard Test Cases
+              {showDevTools ? '10 Standard Test Cases' : 'Example messages'}
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Run the same 10 messages across Simple Prompt (Baseline) and Guided Studio to spot speech-level errors or invented facts.
+              {showDevTools
+                ? 'Run the same 10 messages across Simple Prompt (Baseline) and Guided Studio to spot speech-level errors or invented facts.'
+                : 'Not sure what to write? Click "Load" on an example to try it.'}
             </p>
           </div>
 
@@ -153,16 +157,20 @@ export const TestBenchSection: React.FC<TestBenchSectionProps> = ({
                 </p>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
-                <span className="font-medium text-slate-700">Check: </span>
-                {tc.watchFor}
-              </div>
+              {/* "Check" is a testing hint, so only in dev mode */}
+              {showDevTools && (
+                <div className="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
+                  <span className="font-medium text-slate-700">Check: </span>
+                  {tc.watchFor}
+                </div>
+              )}
             </div>
           ))}
         </div>
       </section>
 
-      {/* Evaluation Log (DEVLOG) */}
+      {/* Evaluation Log (DEVLOG): scoring is for me (the developer), so only in dev mode */}
+      {showDevTools && (
       <section
         id="devlog"
         className="mx-auto max-w-6xl border-t border-slate-200 px-4 py-12 sm:px-6"
@@ -334,6 +342,7 @@ export const TestBenchSection: React.FC<TestBenchSectionProps> = ({
           </table>
         </div>
       </section>
+      )}
     </>
   );
 };

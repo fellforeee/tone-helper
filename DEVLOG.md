@@ -256,7 +256,7 @@ After about 20 rewrites, every request failed:
 ---
 
 ### MalTu v4: hide developer tools + "General" mode, 2026-12-03
-**Code:** `versions/maltu-v4/`. Changed: `server.ts`, `src/App.tsx`, `src/types/rewrite.ts`, `src/data/presets.ts`, `src/components/Header.tsx`, `src/components/RewriterWorkspace.tsx`.
+**Code:** `versions/maltu-v4/`. Changed: `server.ts`, `src/App.tsx`, `src/types/rewrite.ts`, `src/data/presets.ts`, `src/components/Header.tsx`, `src/components/RewriterWorkspace.tsx`, `src/components/TestBenchSection.tsx`.
 
 **Problem 1, AI mixed developer tools into the product:**
 Gemini added "Test Cases" + "Trial & Error Evaluation Log" and the "Simple Prompt (Baseline)" switch to the main page.
@@ -264,6 +264,12 @@ These are tools for *me* to test and compare versions. A real user (a student wr
 My decision: my official test record is this DEVLOG, not the website.
 **Fix:** they are hidden by default. They show only with `?dev=1` in the URL, or after **clicking the "MalTu" logo 5 times** (a "DEV" badge appears; click 5 times again to turn off). I needed the logo trick because the AI Studio preview has no address bar, so I can't type `?dev=1` there.
 Checked automatically: hidden at start → shown after 5 clicks → still shown after reload → hidden after 5 more clicks.
+
+**Correction after testing v4 myself:** I hid *too much*. The 10 example messages are useful for real users too ("not sure what to write? try an example"). Only the **scoring table** is a developer tool.
+So now:
+- **Examples** (the 10 messages + "Load" button): always visible. In normal mode the title is "Example messages", and the testing hint "Check: …" is hidden.
+- **Evaluation Log** (scores 1–5, notes) and the **baseline switch**: only in dev mode.
+Lesson: think about each part separately ("who is this for?") instead of hiding a whole section at once.
 
 **Problem 2, too many choices for a quick message:**
 Users had to pick a recipient, a tone and a purpose before rewriting. Sometimes you just want "make it polite".
@@ -273,7 +279,7 @@ Users had to pick a recipient, a tone and a purpose before rewriting. Sometimes 
 
 | Test | Result |
 |---|---|
-| Open page normally: no test bench, no baseline switch | |
+| Open page normally: examples visible, no scoring table, no baseline switch | |
 | Click logo 5×: DEV badge, tools appear | |
 | General mode, message #1 | |
 | General mode, an English draft | |

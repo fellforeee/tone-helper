@@ -60,7 +60,11 @@ export default async (req) => {
         // 400/401/403 = bad key or no permission. Every model would fail the same way, so stop here.
         if ([400, 401, 403].includes(res.status)) {
           return Response.json(
-            { error: "The Gemini API key was rejected. Check GEMINI_API_KEY on Netlify.", detail: msg },
+            {
+              error: "The Gemini API key was rejected. Check GEMINI_API_KEY on Netlify.",
+              // Safe hint to compare with the real key: first 3 + last 2 characters and the length only.
+              detail: `Key on server: ${apiKey.slice(0, 3)}…${apiKey.slice(-2)} (${apiKey.length} characters)\n\n${msg}`,
+            },
             { status: 500 }
           );
         }

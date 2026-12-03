@@ -110,7 +110,14 @@ Then the page showed: `HTTP 400 … API key not valid … API_KEY_INVALID` for a
 - The code now removes spaces/quotes around the key automatically.
 - If the key is rejected (400/401/403), the code stops and says "API key was rejected" right away, instead of trying every model.
 
+**Update, the key format:** the new key started with `AQ.`, not `AIza`. The AI first guessed this was the wrong kind of key (Vertex AI). That was wrong: since May 2026, AI Studio gives `AQ.` keys too.
+The AI then checked Google's official library and saw it sends the key the same way as my code, so the key format was not the problem. The value saved on Netlify was.
+To check without showing the key, the page now shows only its first 3 and last 2 characters and its length.
+I also pasted my full key into the AI chat by mistake, so I deleted that key and made a new one.
+
 **What I learned:**
+- AI can be confidently wrong (the "wrong key type" guess). Check against real sources.
+- Never paste a full API key into a chat. If it happens, delete the key right away.
 - A vague error message ("All models failed") wastes time. Showing the real error made the fix obvious in 1 minute.
 - When ALL options fail with the SAME error, the problem is the shared part (the key), not each option.
 

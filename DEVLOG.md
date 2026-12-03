@@ -317,6 +317,22 @@ Rewrote it the way Korean apps actually talk: short, 해요체, natural words in
 Lesson: a correct translation is not the same as natural Korean. AI first translated literally; I had to ask for "how a Korean app would say it".
 Only `src/i18n.ts` changed.
 
+**v5.1, Korean text was not natural + title too long:** when I read the Korean UI myself, it sounded like a translation, and the title was very long for Korean
+("화난 한국어나 서툰 외국어 초안을 차분하고 정확한 한국어·영어로 바꿔 드려요.", 2 lines on a big screen).
+I asked the AI to rewrite the Korean like a real Korean app (short, friendly 해요체, not word-for-word from English). Examples:
+
+| Before (v5) | After (v5.1) |
+|---|---|
+| 화난 한국어나 서툰 외국어 초안을 차분하고 정확한 한국어·영어로 바꿔 드려요. | 욱하는 메시지, 정중하게 바꿔 드려요 |
+| 원래 메시지 (한국어 또는 다른 언어) | 보내고 싶은 말 |
+| 받는 사람 (높임말 수준) | 누구에게 보내나요? |
+| 자연스러운 한국어로 바꾸기 | 한국어로 다듬기 |
+| 이 설명은 AI가 쓴 것이라 틀릴 수 있어요… | AI가 쓴 설명이라 틀릴 수 있어요… |
+| 집주인 보증금 반환 지연 | 보증금을 안 돌려주는 집주인 |
+
+Also in Korean mode: purpose chips show only Korean (거절, 사과…) and the speech-level hint shows only the Korean part, so it's less cluttered. The FAQ was rewritten in the same casual style.
+Lesson: a correct translation is not the same as natural UI text. UI text should be short and sound like the people who use it.
+
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 
 **Test results:** (fill in)

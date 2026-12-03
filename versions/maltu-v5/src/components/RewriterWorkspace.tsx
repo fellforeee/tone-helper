@@ -200,7 +200,9 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                   </span>
                   {selectedRecipientMeta && (
                     <span className="text-xs text-slate-500 truncate">
-                      {selectedRecipientMeta.speechLevelHint}
+                      {uiLang === 'ko'
+                        ? selectedRecipientMeta.speechLevelHint.split(' · ')[0]
+                        : selectedRecipientMeta.speechLevelHint}
                     </span>
                   )}
                 </div>
@@ -290,7 +292,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                             : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
                         }`}
                       >
-                        {item.ko} · {item.en}
+                        {uiLang === 'ko' ? item.ko : `${item.ko} · ${item.en}`}
                       </button>
                     );
                   })}

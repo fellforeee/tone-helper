@@ -82,8 +82,12 @@
 >
 > 한계도 있습니다.
 > 무료 요금제는 모델마다 하루 20번까지라서, 다른 모델로 넘어가게 만들었지만 많이 쓰기는 어렵습니다.
+> 또 사용자가 많을 때는 Google 쪽에서 "사용량이 많다"는 오류가 나는데, 모든 모델이 바쁘면 잠시 기다릴 수밖에 없습니다.
 > AI가 쓴 한국어 설명이 틀릴 수 있어서 [한국인 친구 ○○]에게 확인을 받았고, [이런 부분을 고쳤습니다].
 > 그리고 메시지가 Google로 전송되기 때문에 개인 정보는 넣지 않도록 안내하고 있습니다.
+>
+> 중국어나 일본어 화면도 추가할까 고민했지만, 제가 읽을 수 없어서 AI 번역이 맞는지 확인할 수 없기 때문에 넣지 않았습니다.
+> 기능 수를 늘리기보다, 제가 확인할 수 있는 범위에서 제대로 만드는 것이 더 중요하다고 판단했습니다.
 >
 > 다음에는 카카오톡 챗봇으로 만들어서 더 쉽게 쓸 수 있게 하고 싶습니다. 감사합니다.
 
@@ -95,3 +99,6 @@
 - [ ] Thay câu ví dụ trong ngoặc `[ ]` ở phần 1 bằng trải nghiệm thật của bạn.
 - [ ] Chuẩn bị sẵn các ảnh chụp: `v1-01.png`, ảnh các lỗi, bảng điểm.
 - [ ] Chạy demo **trước 1 lần** để chắc Gemini còn lượt (20 lần/ngày).
+- [ ] Gặp lỗi "high demand" (503) thì đợi vài phút rồi thử lại, **đừng bấm liên tục**.
+- [ ] Hôm nào web chạy tốt thì **quay demo luôn**, và quay **dư 1 bản dự phòng**, để gần hạn nộp không bị kẹt vì Google quá tải.
+- [ ] Chụp ảnh lỗi "high demand" (`error-503-high-demand.png`) để dùng cho phần 한계.

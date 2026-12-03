@@ -360,6 +360,23 @@ This probably also explains the first `<!doctype` error in v1.
 
 ---
 
+### Gemini "high demand" (503) + decision: no Chinese/Japanese, 2026-12-04
+**What happened:** rewriting failed with `This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.`
+- **Cause:** HTTP 503 on Google's side: the model is overloaded because many people use it at the same time. Not a bug in my code.
+- **What already helps:** since v3 the server tries other models (`gemini-4-hydrogen` → `gemini-3.5-flash` → `-lite` → `flash-latest`), and since the proxy fix it returns 503 as JSON. If *all* models are busy, the only fix is to wait a few minutes.
+- **To check:** whether the `server.ts` running in AI Studio (the version the agent fixed) still has `MODEL_CANDIDATES`.
+- **Plan:** don't click many times (it may use up the free quota). Record the demo on a day it works, and keep a backup recording.
+- This goes in the video's 한계 (limits) part: the free API depends on Google's load.
+
+**Decision: I won't add Chinese / Japanese.**
+I thought about adding a Chinese and Japanese interface (or Chinese/Japanese back-translation). I decided not to, because:
+1. I can't read Chinese or Japanese, so I couldn't check if the AI's translation is right. For Korean I can ask Korean friends.
+2. The grade is about process and reflection, not the number of features. What's missing now is the test scores and the video, and the deadline is about 12/15.
+3. Every new language adds ~50 UI strings + FAQ + example titles to maintain.
+If I continue after the class, the first one to add would be Chinese back-translation (Chinese and Vietnamese students are big groups in Korea; I should check the latest numbers), or a Vietnamese interface, which I can check myself.
+
+---
+
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
 My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.

@@ -20,7 +20,8 @@ export default async (req) => {
     return Response.json({ error: "Use POST" }, { status: 405 });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  // Trim spaces/newlines and stray quotes that often sneak in when the key is pasted.
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
   if (!apiKey) {
     return Response.json({ error: "GEMINI_API_KEY is not set on the server" }, { status: 500 });
   }
@@ -56,6 +57,13 @@ export default async (req) => {
         const msg = `${model}: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`;
         errors.push(msg);
         console.log(msg);
+        // 400/401/403 = bad key or no permission. Every model would fail the same way, so stop here.
+        if ([400, 401, 403].includes(res.status)) {
+          return Response.json(
+            { error: "The Gemini API key was rejected. Check GEMINI_API_KEY on Netlify.", detail: msg },
+            { status: 500 }
+          );
+        }
         continue;
       }
       const data = await res.json();

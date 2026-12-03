@@ -95,6 +95,27 @@ I also asked the AI to change the project structure to flat files, so that futur
 
 ---
 
+### v1 deploy problem 2: "All models failed", 2026-12-03
+**What happened:** the site was online, but every rewrite showed only `Error: All models failed`. No reason was shown, so I couldn't tell what was wrong.
+(screenshot: `error-all-models-failed.png`)
+
+**Step 1, make the error visible:** I asked the AI to show each model's real error on the page.
+Then the page showed: `HTTP 400 … API key not valid … API_KEY_INVALID` for all 3 models.
+(screenshot: `error-api-key-invalid.png`)
+
+**Real cause:** the API key saved on Netlify was wrong (copied with extra characters or not complete). It was not a model problem, because all 3 models gave the same error.
+
+**Fix:**
+- I pasted the key again carefully in Netlify → Environment variables, then redeployed.
+- The code now removes spaces/quotes around the key automatically.
+- If the key is rejected (400/401/403), the code stops and says "API key was rejected" right away, instead of trying every model.
+
+**What I learned:**
+- A vague error message ("All models failed") wastes time. Showing the real error made the fix obvious in 1 minute.
+- When ALL options fail with the SAME error, the problem is the shared part (the key), not each option.
+
+---
+
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
 My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.

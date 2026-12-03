@@ -1,0 +1,80 @@
+# Dev log: Tone Helper
+
+This log is the source for the video's "시행착오 / AI 활용 과정 / 배운 점" parts.
+Write an entry every time you change something, even small things. Take screenshots before and after.
+
+---
+
+## Problem definition (for 사회문제해결 bonus)
+- **Who:** international students and foreign workers in Korea
+- **Situation:** writing to professors, bosses, coworkers, customers, landlords (KakaoTalk, email)
+- **Why it's hard:** Korean speech levels (합쇼체/해요체/반말), indirect expressions; translators fix words but not tone; when upset, people send messages that hurt relationships
+- **My own experience:** (write a real example here: a message you or a friend sent that went badly)
+
+---
+
+## Version template (copy this for each step)
+
+### vX: <what changed>, <date>
+**Goal of this step:**
+**What I asked the AI (prompt to Claude/Gemini, short):**
+**What changed in the code/prompt:**
+**Test results (test-messages.md):**
+
+| # | Score (1–5) | Problem seen |
+|---|---|---|
+| 1 | | |
+
+**AI mistake found:** (what went wrong, screenshot name)
+**How I fixed it / plan for next version:**
+**What I learned:**
+
+---
+
+### v1: Simplest possible version, <date>
+**Goal:** the simplest working site: type a message, choose Korean or English, get a polite version.
+**Stack:** Netlify (static page + serverless function), Gemini API. The API key is stored in Netlify env vars, not in the code.
+**Prompt (v1), on purpose very short:**
+`Make this message polite in {language}: {message}`
+**What v1 does NOT tell the AI:** who the message is for, what must stay the same, what format to answer in.
+
+**Test results:** (fill in after running all 10 test messages)
+
+| # | Score (1–5) | Problem seen |
+|---|---|---|
+| 1 | | |
+| 2 | | |
+| 3 | | |
+| 4 | | |
+| 5 | | |
+| 6 | | |
+| 7 | | |
+| 8 | | |
+| 9 | | |
+| 10 | | |
+
+**Problems to look for** (tick the ones you really see, and screenshot them):
+- [ ] It gives several options, explanations or headings instead of ONE message I can copy
+- [ ] It uses the wrong speech level (it doesn't know if it's a professor or a coworker)
+- [ ] It adds things I never said (extra apologies, promises, offers)
+- [ ] It changes my meaning ("no" becomes "maybe")
+- [ ] It changes numbers or dates
+- [ ] It's way too long or too apologetic
+- [ ] Other:
+
+**AI mistakes found (with screenshot names):**
+**Plan for v2:**
+
+---
+
+## Roadmap (ideas, update as you go)
+Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
+My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.
+
+- [ ] v2: add a "Sending to" choice (professor/boss/...) and fix v1's problems in the prompt: one message only, never add facts, keep numbers/dates/intent, correct speech level
+- [ ] v3: tone choice: 부드럽게 (soft) / 담백하게 (neutral) / 단호하게 (firm)
+- [ ] v4: JSON output, with 3 versions: 짧게 (short) / 자세히 (full) / 다른 표현 (alternative), plus copy buttons
+- [ ] v5: "why it changed" bullets + back-translation into my language
+- [ ] v6: purpose choice: 거절 (decline), 일정 연장 (extension), 사과 (apology), 불만 제기 (complaint), 돈 요청 (payment), 추가 업무 거절 (extra work)
+- [ ] v7: sample button, FAQ, "messages are not saved" note
+- [ ] Final: user test with friends, before/after score comparison

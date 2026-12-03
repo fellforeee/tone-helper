@@ -1,0 +1,71 @@
+// Serverless function: the browser sends the message here, and this calls Gemini.
+// The API key stays on Netlify (env var GEMINI_API_KEY) and never reaches the browser.
+
+// Same idea as the class notebooks: if one model fails, try the next.
+const MODEL_CANDIDATES = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
+
+// v1 prompt: the simplest possible prompt, on purpose.
+// It doesn't say who the message is for, what to keep, or what format to answer in.
+// We will see what goes wrong, write it in notes/DEVLOG.md, and fix it in v2.
+// Every time you change the prompt, bump PROMPT_VERSION.
+const PROMPT_VERSION = "v1";
+
+function buildPrompt({ text, language }) {
+  const langName = language === "en" ? "English" : "Korean";
+  return `Make this message polite in ${langName}: ${text}`;
+}
+
+export default async (req) => {
+  if (req.method !== "POST") {
+    return Response.json({ error: "Use POST" }, { status: 405 });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return Response.json({ error: "GEMINI_API_KEY is not set on the server" }, { status: 500 });
+  }
+
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const text = (body.text || "").trim();
+  if (!text) return Response.json({ error: "Message is empty" }, { status: 400 });
+  if (text.length > 1500) return Response.json({ error: "Message is too long (max 1500)" }, { status: 400 });
+
+  const prompt = buildPrompt({
+    text,
+    language: body.language === "en" ? "en" : "ko",
+  });
+
+  let lastError = "";
+  for (const model of MODEL_CANDIDATES) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        }
+      );
+      if (!res.ok) {
+        lastError = `${model}: HTTP ${res.status} ${await res.text()}`;
+        console.log(lastError);
+        continue;
+      }
+      const data = await res.json();
+      const output = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "";
+      return Response.json({ result: output.trim(), model, promptVersion: PROMPT_VERSION });
+    } catch (e) {
+      lastError = `${model}: ${e.message}`;
+      console.log(lastError);
+    }
+  }
+  return Response.json({ error: "All models failed", detail: lastError }, { status: 502 });
+};
+
+export const config = { path: "/api/rewrite" };

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tone Helper</title>
+  <style>
+    :root { --bg:#fafafa; --card:#fff; --text:#1d1d1f; --muted:#6b6b70; --line:#e3e3e6; --accent:#1d1d1f; --accent-text:#fff; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#141416; --card:#1e1e21; --text:#f2f2f4; --muted:#a0a0a8; --line:#333338; --accent:#f2f2f4; --accent-text:#141416; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    main { max-width: 960px; margin: 0 auto; padding: 40px 16px; }
+    h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 8px; text-align:center; }
+    .sub { color: var(--muted); text-align:center; margin: 0 0 32px; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em; }
+    textarea { width:100%; min-height:200px; resize:vertical; border:1px solid var(--line); border-radius:12px; padding:12px; font:inherit; background:var(--bg); color:var(--text); }
+    .row { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+    .row > div { flex:1; min-width:140px; }
+    select { width:100%; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; }
+    button { margin-top:16px; width:100%; padding:14px; border:0; border-radius:12px; background:var(--accent); color:var(--accent-text); font:inherit; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:wait; }
+    #out { white-space:pre-wrap; line-height:1.6; min-height:200px; }
+    .meta { font-size:12px; color:var(--muted); margin-top:12px; }
+    .err { color:#d33; }
+    .count { float:right; text-transform:none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Tone Helper</h1>
+  <p class="sub">Write how you really feel. Get a polite Korean or English message you can actually send.</p>
+
+  <div class="grid">
+    <section class="card">
+      <label for="msg">Your message <span class="count" id="count">0/1500</span></label>
+      <textarea id="msg" maxlength="1500" placeholder="e.g. 팀장님 왜 또 주말에 일 시켜요? I already did 3 weekends."></textarea>
+      <div class="row">
+        <div>
+          <label for="lang">Output language</label>
+          <select id="lang">
+            <option value="ko">Korean</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+      <button id="go">Rewrite</button>
+    </section>
+
+    <section class="card">
+      <label>Rewritten</label>
+      <div id="out"></div>
+      <div class="meta" id="meta"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const msg = document.getElementById("msg");
+  const out = document.getElementById("out");
+  const meta = document.getElementById("meta");
+  const btn = document.getElementById("go");
+
+  msg.addEventListener("input", () => {
+    document.getElementById("count").textContent = msg.value.length + "/1500";
+  });
+
+  btn.addEventListener("click", async () => {
+    out.textContent = "";
+    out.className = "";
+    meta.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "Rewriting…";
+    try {
+      const res = await fetch("/api/rewrite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: msg.value,
+          language: document.getElementById("lang").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      out.textContent = data.result;
+      // Shown on purpose: makes screenshots for the dev log show which version produced what.
+      meta.textContent = `prompt ${data.promptVersion} · ${data.model}`;
+    } catch (e) {
+      out.className = "err";
+      out.textContent = "Error: " + e.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Rewrite";
+    }
+  });
+</script>
+</body>
+</html>

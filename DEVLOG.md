@@ -115,7 +115,15 @@ The AI then checked Google's official library and saw it sends the key the same 
 To check without showing the key, the page now shows only its first 3 and last 2 characters and its length.
 I also pasted my full key into the AI chat by mistake, so I deleted that key and made a new one.
 
+**Real cause, finally:** the page showed `Key on server: eyJ…H8 (366 characters)`.
+A Gemini key starts with `AQ.` and is about 50 characters. `eyJ…` is a login token (JWT), not an API key: I had copied the wrong thing from my clipboard into Netlify.
+Without the "first 3 + last 2 characters + length" hint, I would never have seen this, because the key is hidden on Netlify.
+(screenshot: `error-key-on-server-jwt.png`)
+**Fix:** copy the key again from the key's details page in AI Studio, check it in Notepad first (`AQ.`, one short line), paste it into Netlify, then redeploy.
+
 **What I learned:**
+- Check what you paste. The clipboard can hold something else.
+- Making a safe debug hint (prefix + length) let me check a secret value without exposing it.
 - AI can be confidently wrong (the "wrong key type" guess). Check against real sources.
 - Never paste a full API key into a chat. If it happens, delete the key right away.
 - A vague error message ("All models failed") wastes time. Showing the real error made the fix obvious in 1 minute.

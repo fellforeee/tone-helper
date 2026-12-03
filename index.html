@@ -85,7 +85,7 @@
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Request failed");
+      if (!res.ok) throw new Error((data.error || "Request failed") + (data.detail ? "\n\n" + data.detail : ""));
       out.textContent = data.result;
       // Shown on purpose: makes screenshots for the dev log show which version produced what.
       meta.textContent = `prompt ${data.promptVersion} · ${data.model}`;

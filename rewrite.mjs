@@ -41,7 +41,7 @@ export default async (req) => {
     language: body.language === "en" ? "en" : "ko",
   });
 
-  let lastError = "";
+  const errors = [];
   for (const model of MODEL_CANDIDATES) {
     try {
       const res = await fetch(
@@ -53,19 +53,20 @@ export default async (req) => {
         }
       );
       if (!res.ok) {
-        lastError = `${model}: HTTP ${res.status} ${await res.text()}`;
-        console.log(lastError);
+        const msg = `${model}: HTTP ${res.status} ${(await res.text()).slice(0, 300)}`;
+        errors.push(msg);
+        console.log(msg);
         continue;
       }
       const data = await res.json();
       const output = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "";
       return Response.json({ result: output.trim(), model, promptVersion: PROMPT_VERSION });
     } catch (e) {
-      lastError = `${model}: ${e.message}`;
-      console.log(lastError);
+      errors.push(`${model}: ${e.message}`);
+      console.log(`${model}: ${e.message}`);
     }
   }
-  return Response.json({ error: "All models failed", detail: lastError }, { status: 502 });
+  return Response.json({ error: "All models failed", detail: errors.join("\n\n") }, { status: 502 });
 };
 
 export const config = { path: "/api/rewrite" };

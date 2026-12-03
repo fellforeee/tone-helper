@@ -131,6 +131,20 @@ Without the "first 3 + last 2 characters + length" hint, I would never have seen
 
 ---
 
+### Decision: move from Netlify to Google AI Studio Build, 2026-12-03
+**Why:** after fixing 3 deploy problems, the API key on Netlify still didn't work, and I was losing a lot of time on setup instead of the actual project.
+In AI Studio Build, the Gemini key is connected automatically and never appears in my code, so this whole class of problems disappears.
+I also already had a full version that Gemini made in AI Studio ("MalTu").
+
+**Plan:**
+- **v1** = MalTu made deliberately simple: one text box, Korean/English, one button, naive prompt `Make this message polite in {language}: {message}`. Only 2 files changed: `server.ts` and `src/App.tsx`.
+- **v2** = the full MalTu version Gemini made (recipient, tone, purpose, 3 versions, back-translation). I kept the original zip as a backup.
+- Same 10 test messages for both, scores compared.
+
+**What I learned:** choosing the right platform is part of the project. Netlify gives more control, but AI Studio was the better choice for my time and for keeping the key safe.
+
+---
+
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
 My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.

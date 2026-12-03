@@ -6,7 +6,7 @@ const MODEL_CANDIDATES = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-f
 
 // v1 prompt: the simplest possible prompt, on purpose.
 // It doesn't say who the message is for, what to keep, or what format to answer in.
-// We will see what goes wrong, write it in notes/DEVLOG.md, and fix it in v2.
+// We will see what goes wrong, write it in DEVLOG.md, and fix it in v2.
 // Every time you change the prompt, bump PROMPT_VERSION.
 const PROMPT_VERSION = "v1";
 

@@ -26,9 +26,9 @@ You only need a browser. No coding on your computer.
 6. Open your site link (something like `https://xxxx.netlify.app`). 🎉
 
 ## Step 4: Test v1 and take notes (20–30 min)  ← this is the important part
-1. Open `notes/test-messages.md`. Paste each of the 10 messages into your site, one by one.
+1. Open `test-messages.md`. Paste each of the 10 messages into your site, one by one.
 2. For each one, **take a screenshot** (name it like `v1-01.png`).
-3. Open `notes/DEVLOG.md` and fill in the v1 table: a score from 1 to 5 and what went wrong.
+3. Open `DEVLOG.md` and fill in the v1 table: a score from 1 to 5 and what went wrong.
 4. Tick the problems you actually saw in the "Problems to look for" list.
 5. You can edit DEVLOG.md right on GitHub (click the file, then the ✏️ pencil icon).
 

@@ -31,7 +31,7 @@ Write an entry every time you change something, even small things. Take screensh
 
 ---
 
-### v1: Simplest possible version, <date>
+### v1: Simplest possible version, 2026-12-03
 **Goal:** the simplest working site: type a message, choose Korean or English, get a polite version.
 **Stack:** Netlify (static page + serverless function), Gemini API. The API key is stored in Netlify env vars, not in the code.
 **Prompt (v1), on purpose very short:**
@@ -64,6 +64,34 @@ Write an entry every time you change something, even small things. Take screensh
 
 **AI mistakes found (with screenshot names):**
 **Plan for v2:**
+
+---
+
+### v1 deploy problem: "Deploy directory 'public' does not exist", 2026-12-03
+**What happened:** I uploaded the code to GitHub with the web upload page. The first Netlify build failed after 7 seconds:
+`Failed during stage 'building site': Deploy directory 'public' does not exist`
+(screenshot: `deploy-error-01.png`, build log: `tone-helper-build.log`)
+
+**First try (didn't work):** I thought the `public` folder was just missing, so I uploaded it again. Same error.
+
+**Real cause:** I looked at the repo page. GitHub's web upload had **removed all the folders**: `index.html`, `rewrite.mjs`, `DEVLOG.md`… were all at the top level instead of inside `public/`, `netlify/functions/`, `notes/`.
+But `netlify.toml` still told Netlify to look in `public/` and `netlify/functions/`, so it couldn't find anything.
+(screenshot: `repo-flat-files.png`)
+
+**Fix:** instead of re-uploading again, I changed `netlify.toml` so Netlify looks at the top folder:
+```toml
+[build]
+  publish = "."
+  functions = "."
+```
+I also asked the AI to change the project structure to flat files, so that future versions match my repo one-to-one.
+
+**AI note:** the AI's first instructions assumed folder upload would work. When I sent the screenshot of the repo, it found the real cause quickly. Lesson: send the actual error/screenshot, not just "it doesn't work".
+
+**What I learned:**
+- Read the build log. The error line said exactly what was wrong.
+- Check the real result (the repo page), not what I *think* I uploaded.
+- Fixing the config (1 file) was easier than fixing the upload.
 
 ---
 

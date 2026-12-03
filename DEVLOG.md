@@ -385,6 +385,8 @@ I thought about adding a Chinese and Japanese interface (or Chinese/Japanese bac
 3. Every new language adds ~50 UI strings + FAQ + example titles to maintain.
 If I continue after the class, the first one to add would be Chinese back-translation (Chinese and Vietnamese students are big groups in Korea; I should check the latest numbers), or a Vietnamese interface, which I can check myself.
 
+---
+
 ## Roadmap (ideas, update as you go)
 Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
 My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.

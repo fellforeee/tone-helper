@@ -375,6 +375,20 @@ I thought about adding a Chinese and Japanese interface (or Chinese/Japanese bac
 3. Every new language adds ~50 UI strings + FAQ + example titles to maintain.
 If I continue after the class, the first one to add would be Chinese back-translation (Chinese and Vietnamese students are big groups in Korea; I should check the latest numbers), or a Vietnamese interface, which I can check myself.
 
+## v5.2: more natural Korean UI text (written by me)
+
+**Problem:** the Korean labels from v5 were short and a bit stiff ("뜻 풀이 언어", "바꿀 언어", "준비됐어요"). Some sounded like machine translation.
+
+**What I did:** I rewrote all the Korean UI text myself and pasted it in: hero, labels, recipients, purposes, ready panel, example titles, FAQ.
+- Recipient labels: 일반 존댓말 → 일반적인 상대, 동료 → 직장 동료
+- Purpose labels: 일정 연장 → 일정 변경 · 연장 요청, 정산 · 돈 요청 → 정산 · 금액 요청
+- Example titles are now real situations (e.g. "보증금을 돌려주지 않는 집주인")
+- FAQ answers are fuller and keep the honest privacy note (messages go to Google Gemini)
+
+**Decision:** I did NOT replace the 6 angry Korean example messages with the polite versions I wrote. They are test inputs for the "화난 한국어" category, so if the input is already polite, the test means nothing. Only the titles changed.
+
+**Check:** tsc + vite build passed. No server change.
+
 ---
 
 ## Roadmap (ideas, update as you go)

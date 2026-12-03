@@ -17,7 +17,7 @@ export const RECIPIENT_OPTIONS: {
   {
     id: 'general',
     label: 'General / Not sure',
-    ko: '일반 존댓말',
+    ko: '일반적인 상대',
     speechLevelHint: '정중한 해요체 · Polite for anyone',
   },
   {
@@ -36,7 +36,7 @@ export const RECIPIENT_OPTIONS: {
   {
     id: 'coworker',
     label: 'Coworker',
-    ko: '동료',
+    ko: '직장 동료',
     speechLevelHint: '부드러운 해요체 · Friendly Professional',
   },
   {
@@ -92,10 +92,10 @@ export const PURPOSE_OPTIONS: {
 }[] = [
   { id: 'general', ko: '일반', en: 'General' },
   { id: 'decline', ko: '거절', en: 'Decline' },
-  { id: 'extension', ko: '일정 연장', en: 'Extension' },
+  { id: 'extension', ko: '일정 변경 · 연장 요청', en: 'Extension' },
   { id: 'apology', ko: '사과', en: 'Apology' },
   { id: 'complaint', ko: '불만 제기', en: 'Complaint' },
-  { id: 'payment', ko: '정산 · 돈 요청', en: 'Payment' },
+  { id: 'payment', ko: '정산 · 금액 요청', en: 'Payment' },
   { id: 'extra_work', ko: '추가 업무 거절', en: 'Decline Extra Work' },
 ];
 

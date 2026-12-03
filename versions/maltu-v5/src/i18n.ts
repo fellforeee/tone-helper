@@ -72,31 +72,31 @@ const ko: UiText = {
   loadSample: '예시 보기',
 
   // v5.1: shorter, more natural title (the first one was too long for Korean)
-  heroTitle: '욱하는 메시지, 정중하게 바꿔 드려요',
-  heroSub: '받는 사람에 맞는 높임말로 다듬고, 날짜·금액은 그대로 지켜요. 무슨 뜻인지도 함께 알려 드려요.',
-  notStored: '메시지는 저장되지 않아요',
+  heroTitle: '욱해서 쓴 메시지도 정중하게 바꿔 드려요',
+  heroSub: '상대방과 상황에 어울리는 말투로 메시지를 다듬어 드려요. 날짜와 금액 등 중요한 내용은 그대로 유지하고, 메시지의 의미도 함께 설명해 드려요.',
+  notStored: '입력한 메시지는 저장되지 않아요.',
 
-  originalMessage: '보내고 싶은 말',
-  tryAnother: '다른 예시',
+  originalMessage: '보내고 싶은 메시지',
+  tryAnother: '예시 불러오기',
   clear: '지우기',
-  keepsFacts: '날짜·금액·약속은 바꾸지 않아요',
+  keepsFacts: '날짜·금액·약속 등 핵심 정보는 변경하지 않아요.',
   sendingTo: '누구에게 보내나요?',
-  tone: '말투',
-  purpose: '목적',
-  rewriteIn: '바꿀 언어',
-  backTranslation: '뜻 풀이 언어',
+  tone: '원하는 말투',
+  purpose: '메시지 작성 목적',
+  rewriteIn: '변환할 언어',
+  backTranslation: '뜻을 확인할 언어',
   rewriteButton: (lang: string) => `${lang}로 다듬기`,
   rewriting: () => '다듬는 중...',
   langKorean: '한국어',
   langEnglish: '영어',
 
   rewriteFailed: '변환하지 못했어요',
-  readyToRewrite: '준비됐어요',
-  readyTitle: '세 가지 버전으로 받아 보세요',
-  readyDesc: '화나서 쓴 카톡 초안이나 영어·베트남어로 쓴 말을 그대로 붙여 넣으세요.',
-  readyShort: '카톡·문자로 바로 보내기 좋은 짧은 버전',
-  readyFull: '인사부터 마무리까지 갖춘 버전',
-  readyAlt: '같은 뜻을 다르게 표현한 버전',
+  readyToRewrite: '입력할 메시지를 준비했어요.',
+  readyTitle: '세 가지 버전으로 확인해 보세요',
+  readyDesc: '화가 나서 쓴 카카오톡 메시지부터 영어·베트남어로 작성한 초안까지, 원문 그대로 입력하면 돼요.',
+  readyShort: '카카오톡이나 문자로 바로 보내기 좋은 간결한 버전',
+  readyFull: '인사부터 마무리까지 자연스럽게 구성한 완성형 버전',
+  readyAlt: '같은 의미를 유지하면서 색다르게 표현한 버전',
 
   input: '입력 언어',
   copy: '복사',
@@ -107,14 +107,14 @@ const ko: UiText = {
   factsPreserved: '그대로 둔 내용:',
 
   examplesTitle: '예시 메시지',
-  examplesSub: '뭐라고 써야 할지 막막하다면 예시를 불러와 보세요.',
+  examplesSub: '어떤 말투로 작성해야 할지 고민된다면 아래 예시를 활용해 보세요.',
   load: '불러오기',
   filterAll: '전체 (10)',
   filterKo: '화난 한국어 (6)',
   filterForeign: '외국어 초안 (4)',
 
-  faqTitle: '자주 묻는 질문',
-  faqSub: '궁금한 점을 모았어요.',
+  faqTitle: '자주 묻는 질문 (FAQ)',
+  faqSub: 'MalTu를 사용하면서 궁금할 수 있는 점들을 정리했어요.',
 
   footerPrivacy: 'MalTu는 메시지를 저장하지 않아요. 다만 변환할 때 Google Gemini로 전송되니 개인 정보는 넣지 마세요.',
 };
@@ -123,16 +123,16 @@ export const UI: Record<UiLang, UiText> = { en, ko };
 
 // Korean names for things that live in data/presets.ts
 export const TEST_TITLE_KO: Record<string, string> = {
-  'Landlord deposit delay': '보증금을 안 돌려주는 집주인',
-  'Frustrated professor deadline ask': '교수님께 마감 문의',
+  'Landlord deposit delay': '보증금을 돌려주지 않는 집주인',
+  'Frustrated professor deadline ask': '교수님께 과제 제출 기한 문의',
   'Weekend extra work refusal': '주말 추가 근무 거절',
-  'Team project free-rider': '팀플 무임승차',
-  'Delivery refund complaint': '배달 환불 요청',
-  'Declining sudden schedule change': '갑자기 바뀐 일정 거절',
-  'Professor extension (English draft)': '교수님께 기한 연장 부탁 (영어)',
+  'Team project free-rider': '팀 프로젝트 무임승차',
+  'Delivery refund complaint': '배송 상품 환불 요청',
+  'Declining sudden schedule change': '갑작스러운 일정 변경 거절',
+  'Professor extension (English draft)': '교수님께 제출 기한 연장 요청 (영어)',
   'Heater repair request (English draft)': '난방 고장 수리 요청 (영어)',
-  'Splitting group dinner cost (Vietnamese)': '회식비 나누기 (베트남어)',
-  'Apology for missing shift (English)': '근무 빠진 것 사과 (영어)',
+  'Splitting group dinner cost (Vietnamese)': '식사비 정산 요청 (베트남어)',
+  'Apology for missing shift (English)': '지각에 대한 사과 (영어)',
 };
 
 export const CATEGORY_KO: Record<string, string> = {
@@ -142,19 +142,19 @@ export const CATEGORY_KO: Record<string, string> = {
 
 export const FAQ_KO: { q: string; a: string }[] = [
   {
-    q: '높임말이 왜 그렇게 중요해요?',
-    a: '교수님이나 상사에게 반말이나 퉁명스러운 말투를 쓰면, 그럴 뜻이 없어도 무례하게 들릴 수 있어요. 반대로 친한 친구에게 너무 딱딱하게 말하면 거리감이 느껴지고요. 받는 사람만 고르면 말끝과 높임 표현을 알아서 맞춰 드려요.',
+    q: '왜 상대방에 따라 말투를 바꿔야 하나요?',
+    a: '같은 말이라도 누구에게 전달하느냐에 따라 다르게 받아들여질 수 있어요. 교수님이나 직장 상사에게는 예의를 갖춘 표현이 필요하고, 친한 친구에게는 편안하고 자연스러운 말투가 더 잘 어울리죠. MalTu는 메시지를 받을 사람에 맞춰 적절한 높임말과 표현을 추천해 드려요.',
   },
   {
-    q: '화난 말투 그대로 붙여 넣어도 돼요?',
-    a: '네, 괜찮아요. 짜증 섞인 말, 비속어, 느낌표 가득한 카톡 초안도 그대로 넣으세요. 날 선 표현은 빼고, 날짜·금액·하고 싶은 요구는 그대로 살려 드려요.',
+    q: '감정이 담긴 메시지도 그대로 입력해도 되나요?',
+    a: '물론이에요! 화가 나거나 답답한 마음이 담긴 문장, 거친 표현이 포함된 메시지도 괜찮아요. 원래 전달하려던 의도와 핵심 내용은 유지하면서 상대방이 불편하게 느낄 수 있는 표현만 자연스럽게 바꿔 드려요. 날짜나 금액, 구체적인 요청 사항도 빠뜨리지 않아요.',
   },
   {
-    q: 'Guided Studio랑 Simple Prompt는 뭐가 달라요?',
-    a: 'Guided Studio는 받는 사람, 말투, 목적에 맞춰 세 가지 버전을 만들어요. Simple Prompt는 아주 간단한 지시만 보내서, AI가 흔히 하는 실수(높임말 실수, 하지도 않은 사과 등)를 비교해 볼 수 있는 모드예요.',
+    q: 'Guided Studio와 Simple Prompt는 어떤 차이가 있나요?',
+    a: 'Guided Studio에서는 메시지를 받을 사람과 원하는 말투, 작성 목적을 설정하면 세 가지 버전의 결과를 확인할 수 있어요. Simple Prompt에서는 별도의 설정 없이 간단한 명령어만 입력해 결과를 만들 수 있죠. 두 방식을 비교하면서 AI가 높임말을 잘못 사용하거나, 원하지 않는 사과 표현을 덧붙이는 등의 문제도 살펴볼 수 있어요.',
   },
   {
-    q: '제 메시지가 저장되나요?',
-    a: 'MalTu는 메시지를 따로 저장하지 않아요. 다만 변환하려면 Google Gemini로 보내야 하고, 무료 요금제에서는 Google이 서비스 개선에 쓸 수 있어요. 이름, 전화번호, 주소, 계좌번호 같은 개인 정보는 넣지 말아 주세요. 평가 표는 내 브라우저에만 저장돼요.',
+    q: '입력한 메시지는 안전하게 관리되나요?',
+    a: 'MalTu 자체적으로 입력한 메시지를 저장하지는 않아요. 하지만 메시지를 변환하는 과정에서 Google Gemini에 내용이 전달되며, 무료 이용자의 데이터는 Google의 정책에 따라 서비스 개선에 활용될 수 있어요. 따라서 개인정보나 민감한 정보는 입력하지 않는 것을 권장해요. 평가 결과는 서버가 아닌 사용 중인 브라우저에 저장돼요.',
   },
 ];

@@ -333,6 +333,8 @@ I asked the AI to rewrite the Korean like a real Korean app (short, friendly 해
 Also in Korean mode: purpose chips show only Korean (거절, 사과…) and the speech-level hint shows only the Korean part, so it's less cluttered. The FAQ was rewritten in the same casual style.
 Lesson: a correct translation is not the same as natural UI text. UI text should be short and sound like the people who use it.
 
+**Problem when adding v5 in AI Studio:** I created the new file `i18n.tsx` in the project root instead of `src/i18n.ts`, so `App.tsx` and the components couldn't find it. The Gemini agent in AI Studio moved it into `src/`, and then the TypeScript check and the build passed. Lesson: when adding a new file, check the exact folder and name the import expects (`./i18n` from `src/App.tsx` means `src/i18n.ts(x)`).
+
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 
 **Test results:** (fill in)

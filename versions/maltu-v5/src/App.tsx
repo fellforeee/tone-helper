@@ -8,6 +8,8 @@ import { FaqSection } from './components/FaqSection';
 import { Header } from './components/Header';
 import { RewriterWorkspace } from './components/RewriterWorkspace';
 import { TestBenchSection } from './components/TestBenchSection';
+import { ToneCheckSection } from './components/ToneCheckSection';
+import { FeedbackBox, FeedbackEntry, FeedbackLog } from './components/FeedbackBox';
 import { TEST_CASES } from './data/presets';
 import { UI, UiLang } from './i18n';
 import {
@@ -23,6 +25,7 @@ import {
 } from './types/rewrite';
 
 const DEVLOG_STORAGE_KEY = 'maltu_devlog_v1';
+const FEEDBACK_STORAGE_KEY = 'maltu_feedback_v1';
 
 export default function App() {
   // v4: the test bench + evaluation log are tools for me (the developer), not for users.
@@ -77,6 +80,46 @@ export default function App() {
   const [promptMode, setPromptMode] = useState<PromptMode>('guided');
 
   const [result, setResult] = useState<RewriteResponse | null>(null);
+  const [resultId, setResultId] = useState(0); // new id per result, so the feedback box resets
+
+  // Two tabs: quick AI rewrite (most people just want it fast) / fix it yourself and learn (no AI).
+  const [tab, setTab] = useState<'rewrite' | 'learn'>('rewrite');
+  const handleSendToRewriter = (text: string) => {
+    setMessage(text);
+    setResult(null);
+    setError(null);
+    setTab('rewrite');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // User feedback, saved only in this browser. The developer sees it in dev mode.
+  const [feedback, setFeedback] = useState<FeedbackEntry[]>(() => {
+    try {
+      const saved = localStorage.getItem(FEEDBACK_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as FeedbackEntry[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const handleFeedback = (entry: FeedbackEntry) => {
+    setFeedback((prev) => {
+      const next = [...prev, entry];
+      try {
+        localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+  const handleClearFeedback = () => {
+    setFeedback([]);
+    try {
+      localStorage.removeItem(FEEDBACK_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,6 +146,7 @@ export default function App() {
     setTone(tc.tone);
     setPurpose(tc.purpose);
     setError(null);
+    setTab('rewrite');
     const el = document.getElementById('rewriter');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -146,6 +190,7 @@ export default function App() {
       }
 
       setResult(data as RewriteResponse);
+      setResultId((n) => n + 1);
     } catch (err: unknown) {
       const errMsg =
         err instanceof Error
@@ -198,6 +243,39 @@ export default function App() {
       />
 
       <main className="flex-1">
+        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
+          <div role="tablist" aria-label="Mode" className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-1.5 sm:inline-grid">
+            {(['rewrite', 'learn'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                onClick={() => setTab(id)}
+                className={`rounded-lg px-4 py-2 text-left transition-colors cursor-pointer ${
+                  tab === id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                <span className="block text-sm font-semibold">{id === 'rewrite' ? t.tabQuick : t.tabLearn}</span>
+                <span className={`block text-xs ${tab === id ? 'text-slate-300' : 'text-slate-500'}`}>
+                  {id === 'rewrite' ? t.tabQuickSub : t.tabLearnSub}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {tab === 'learn' ? (
+          <ToneCheckSection
+            t={t}
+            uiLang={uiLang}
+            recipient={recipient}
+            onRecipientChange={setRecipient}
+            onSendToRewriter={handleSendToRewriter}
+            onFeedback={handleFeedback}
+          />
+        ) : (
+        <>
         <RewriterWorkspace
           message={message}
           onMessageChange={setMessage}
@@ -227,6 +305,25 @@ export default function App() {
           onLoadNextSample={handleLoadNextSample}
         />
 
+        {result && result.mode === 'guided' && (
+          <div className="mx-auto -mt-6 max-w-6xl px-4 pb-10 sm:px-6">
+            <FeedbackBox
+              key={resultId}
+              t={t}
+              source="rewrite"
+              settings={{ recipient, tone, purpose, outputLang, model: (result as { modelUsed?: string }).modelUsed ?? '' }}
+              bestOptions={[
+                { id: 'short', label: uiLang === 'ko' ? '짧게' : 'Short' },
+                { id: 'full', label: uiLang === 'ko' ? '자세히' : 'Full' },
+                { id: 'alternative', label: uiLang === 'ko' ? '다른 표현' : 'Alternative' },
+              ]}
+              onSave={handleFeedback}
+            />
+          </div>
+        )}
+        </>
+        )}
+
         <TestBenchSection
           showDevTools={showDevTools}
           t={t}
@@ -236,6 +333,8 @@ export default function App() {
           onUpdateDevlog={handleUpdateDevlog}
           onResetDevlog={handleResetDevlog}
         />
+
+        {showDevTools && <FeedbackLog t={t} entries={feedback} onClear={handleClearFeedback} />}
 
         <FaqSection t={t} uiLang={uiLang} showDevTools={showDevTools} />
       </main>

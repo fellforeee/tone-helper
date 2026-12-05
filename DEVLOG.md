@@ -345,6 +345,12 @@ Lesson: a correct translation is not the same as natural UI text. UI text should
 **Guided Studio / Simple Prompt switch: shown, then hidden again:** I first asked to show this switch to everyone, because the FAQ talks about it. Then I changed my mind: normal users only need Guided Studio, and Simple Prompt is for my own comparison with v1. Final: the switch AND the FAQ question about it appear only in dev mode (`?dev=1` or 5 clicks on the logo). The Simple Prompt panel now has Korean text too.
 Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FAQ question instead of showing the developer switch.
 
+**Learning tab + user feedback (added after v6):** the tone check from v6 worked well, so I brought it into this AI Studio version as a second tab.
+- My reasoning: most people just want a fast result → tab 1 "빠르게 다듬기 (AI)" stays the default. People who want to understand *why* their message sounds rude → tab 2 "직접 고치며 배우기": the draft is checked with the v6 word list (no AI, no quota), each marked part has a reason and a suggestion, and the user fixes it in the same box. A counter shows progress ("처음 2개 → 지금 0개"). "AI로 다듬기" sends the fixed text to tab 1.
+- New files: `src/data/toneRules.ts` (rules ported from `maltu-v6/data.js`), `src/components/ToneCheckSection.tsx`, `src/components/FeedbackBox.tsx`.
+- **Feedback from users:** after an AI result: 👍/👎, which version was best (짧게/자세히/다른 표현), optional comment. In the learning tab: 👍/👎 + "missed or wrongly marked expressions" (this is how the word list can grow). Saved only in the browser (`maltu_feedback_v1`); in dev mode a "사용자 의견" table can be copied as Markdown for the DEVLOG. To collect feedback from other people's phones, put a Google Form link in `FEEDBACK_FORM_URL`.
+- Decision: the learning tab does NOT make a full corrected sentence. If it did, it would be the same as tab 1 and the user would stop fixing it themselves.
+
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 
 **Test results:** (fill in)

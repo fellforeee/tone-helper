@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Eraser } from 'lucide-react';
 import { RECIPIENT_OPTIONS, TEST_CASES } from '../data/presets';
 import { checkTone, findFacts } from '../data/toneRules';
-import { GuidedRewriteResult, RecipientType } from '../types/rewrite';
+import { CoachResult, RecipientType } from '../types/rewrite';
 import { UiText } from '../i18n';
 import { FeedbackBox, FeedbackEntry } from './FeedbackBox';
 
@@ -14,30 +14,47 @@ interface Props {
   recipient: RecipientType;
   onRecipientChange: (r: RecipientType) => void;
   onSendToRewriter: (text: string) => void;
-  onCompare: (text: string) => Promise<GuidedRewriteResult>;
+  onCoach: (text: string) => Promise<CoachResult>;
   onFeedback: (entry: FeedbackEntry) => void;
 }
 
-export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onRecipientChange, onSendToRewriter, onCompare, onFeedback }) => {
-  const [cmp, setCmp] = useState<{ loading: boolean; error: string | null; result: GuidedRewriteResult | null; forText: string }>({
+export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onRecipientChange, onSendToRewriter, onCoach, onFeedback }) => {
+  const [text, setText] = useState('');
+  const firstCount = useRef<number | null>(null);
+  const [sampleIdx, setSampleIdx] = useState(-1);
+  // AI coach: which parts to change into what. The user applies the ones they agree with.
+  const [coach, setCoach] = useState<{ loading: boolean; error: string | null; result: CoachResult | null; forText: string }>({
     loading: false,
     error: null,
     result: null,
     forText: '',
   });
-  const runCompare = async () => {
+  const [applied, setApplied] = useState<number[]>([]);
+  const runCoach = async () => {
     const snapshot = text;
-    setCmp({ loading: true, error: null, result: null, forText: snapshot });
+    setApplied([]);
+    setCoach({ loading: true, error: null, result: null, forText: snapshot });
     try {
-      const result = await onCompare(snapshot);
-      setCmp({ loading: false, error: null, result, forText: snapshot });
+      const result = await onCoach(snapshot);
+      setCoach({ loading: false, error: null, result, forText: snapshot });
     } catch (err) {
-      setCmp({ loading: false, error: err instanceof Error ? err.message : String(err), result: null, forText: snapshot });
+      setCoach({ loading: false, error: err instanceof Error ? err.message : String(err), result: null, forText: snapshot });
     }
   };
-  const [text, setText] = useState('');
-  const firstCount = useRef<number | null>(null);
-  const [sampleIdx, setSampleIdx] = useState(-1);
+  const applyEdits = (idx: number[]) => {
+    if (!coach.result) return;
+    let next = text;
+    const done: number[] = [];
+    idx.forEach((i) => {
+      const e = coach.result!.edits[i];
+      if (e && !applied.includes(i) && next.includes(e.from)) {
+        next = next.replace(e.from, e.to);
+        done.push(i);
+      }
+    });
+    setText(next);
+    setApplied((prev) => prev.concat(done));
+  };
 
   const findings = useMemo(() => checkTone(text, recipient), [text, recipient]);
   const facts = useMemo(() => findFacts(text), [text]);
@@ -130,15 +147,15 @@ export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onReci
             ))}
           </div>
 
-          <p className="mt-6 text-xs text-slate-500">{t.learnCompareHint}</p>
+          <p className="mt-6 text-xs text-slate-500">{t.learnCoachHint}</p>
           <button
             type="button"
-            disabled={!text.trim() || cmp.loading}
-            onClick={runCompare}
+            disabled={!text.trim() || coach.loading}
+            onClick={runCoach}
             className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
           >
-            {cmp.loading ? t.learnComparing : t.learnCompare}
-            {!cmp.loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            {coach.loading ? t.learnCoaching : t.learnCoach}
+            {!coach.loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
           </button>
           <button
             type="button"
@@ -221,49 +238,69 @@ export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onReci
         </div>
       </div>
 
-      {(cmp.result || cmp.error) && (
+      {(coach.result || coach.error) && (
         <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs" aria-live="polite">
-          {cmp.error ? (
+          {coach.error ? (
             <p className="text-sm text-red-700">
-              <strong className="font-semibold">{t.rewriteFailed}</strong> {cmp.error}
+              <strong className="font-semibold">{t.rewriteFailed}</strong> {coach.error}
             </p>
-          ) : cmp.result ? (
+          ) : coach.result ? (
             <>
-              {text !== cmp.forText && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{t.learnChanged}</p>}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-slate-600">{t.learnMine}</p>
-                  <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-800">{cmp.forText}</p>
-                </div>
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-blue-700">{t.learnAi}</p>
-                  {(() => {
-                    const v = cmp.result.variations.find((x) => x.id === 'full') ?? cmp.result.variations[0];
-                    return (
-                      <>
-                        <p className="whitespace-pre-wrap rounded-lg bg-blue-50 p-3 text-sm leading-relaxed text-slate-800">{v?.koreanText}</p>
-                        {v?.backTranslation && (
-                          <p className="mt-1.5 text-xs text-slate-500">
-                            {t.meaning}
-                            {v.backTranslation}
-                          </p>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <h2 className="text-sm font-semibold text-slate-900">{t.learnCoachTitle}</h2>
+                {coach.result.edits.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => applyEdits(coach.result!.edits.map((_, i) => i))}
+                    disabled={coach.result.edits.every((e, i) => applied.includes(i) || !text.includes(e.from))}
+                    className="rounded-md border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    {t.learnApplyAll}
+                  </button>
+                )}
               </div>
-              {cmp.result.whyBullets?.length > 0 && (
-                <div className="mt-4">
-                  <p className="text-xs font-semibold text-slate-700">{t.whyChanged}</p>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-slate-700">
-                    {cmp.result.whyBullets.map((b, i) => (
-                      <li key={i}>{b}</li>
-                    ))}
-                  </ul>
-                  <p className="mt-2 text-xs text-slate-500">{t.aiWarning}</p>
-                </div>
+              {coach.result.overall && <p className="mt-3 text-sm leading-relaxed text-slate-700">{coach.result.overall}</p>}
+              {coach.result.edits.length === 0 ? (
+                <p className="mt-3 text-sm text-emerald-700">{t.learnNoEdits}</p>
+              ) : (
+                <ol className="mt-3 space-y-2.5">
+                  {coach.result.edits.map((e, i) => {
+                    const isApplied = applied.includes(i);
+                    const canApply = !isApplied && text.includes(e.from);
+                    return (
+                      <li key={i} className="rounded-lg border border-slate-200 p-3">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1 text-sm leading-relaxed">
+                            <span className="mr-2 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                              {t.kinds[e.kind] ?? e.kind}
+                            </span>
+                            <del className="rounded bg-red-50 px-1 text-red-700 decoration-red-400">{e.from}</del>
+                            <span className="mx-1.5 text-slate-400">→</span>
+                            {e.to.trim() ? (
+                              <ins className="rounded bg-emerald-50 px-1 font-semibold text-emerald-800 no-underline">{e.to}</ins>
+                            ) : (
+                              <span className="text-xs font-semibold text-slate-500">{t.learnDelete}</span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => applyEdits([i])}
+                            disabled={!canApply}
+                            className="shrink-0 rounded-md border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                          >
+                            {isApplied ? t.learnApplied : t.learnApply}
+                          </button>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600">{e.why}</p>
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
+              {text !== coach.forText && applied.length === 0 && (
+                <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{t.learnChanged}</p>
+              )}
+              <p className="mt-3 text-xs text-slate-500">{t.aiWarning}</p>
             </>
           ) : null}
         </div>

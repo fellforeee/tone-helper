@@ -14,8 +14,8 @@ import { TEST_CASES } from './data/presets';
 import { UI, UiLang } from './i18n';
 import {
   DevlogEntry,
+  CoachResult,
   ExplanationLanguage,
-  GuidedRewriteResult,
   OutputLanguage,
   PromptMode,
   PurposeType,
@@ -85,16 +85,16 @@ export default function App() {
 
   // Two tabs: quick AI rewrite (most people just want it fast) / fix it yourself and learn (no AI).
   const [tab, setTab] = useState<'rewrite' | 'learn'>('rewrite');
-  // Learning tab: ask the AI for its version without leaving the tab, so the user can compare.
-  const handleCompare = async (text: string): Promise<GuidedRewriteResult> => {
+  // Learning tab: the AI says which parts to change into what (it does not rewrite the whole message).
+  const handleCoach = async (text: string): Promise<CoachResult> => {
     const res = await fetch('/api/rewrite', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text.trim(), recipient, tone, purpose, explanationLang, outputLang, mode: 'guided' }),
+      body: JSON.stringify({ message: text.trim(), recipient, explanationLang: uiLang, mode: 'coach' }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
-    return data as GuidedRewriteResult;
+    return data as CoachResult;
   };
   const handleSendToRewriter = (text: string) => {
     setMessage(text);
@@ -284,7 +284,7 @@ export default function App() {
             recipient={recipient}
             onRecipientChange={setRecipient}
             onSendToRewriter={handleSendToRewriter}
-            onCompare={handleCompare}
+            onCoach={handleCoach}
             onFeedback={handleFeedback}
           />
         ) : (

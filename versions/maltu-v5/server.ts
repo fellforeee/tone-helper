@@ -196,6 +196,45 @@ const guidedResponseSchema = {
   ],
 };
 
+// Learning tab ("coach"): the AI points out WHICH parts to change and INTO WHAT, with the reason.
+// It must not rewrite the whole message, so the user still fixes it themselves.
+const coachResponseSchema = {
+  type: Type.OBJECT,
+  properties: {
+    edits: {
+      type: Type.ARRAY,
+      description: 'Specific parts to change, in the order they appear. Empty if the message is already fine.',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          from: { type: Type.STRING, description: 'The exact part of the user message to change, copied character by character.' },
+          to: { type: Type.STRING, description: 'What to write instead (only this part, not the whole message).' },
+          why: { type: Type.STRING, description: 'One short reason in the explanation language.' },
+          kind: { type: Type.STRING, description: 'One of: speech_level, rude, emotion, unclear, grammar, natural' },
+        },
+        required: ['from', 'to', 'why', 'kind'],
+      },
+    },
+    overall: { type: Type.STRING, description: 'One or two sentences in the explanation language: how the message sounds now, and the main lesson.' },
+  },
+  required: ['edits', 'overall'],
+};
+
+function buildCoachPrompt(recipient: RecipientKey, explanationLanguage: string): string {
+  return `You are a friendly Korean writing tutor for foreigners living in Korea.
+The user wrote (or already tried to fix) a message for this recipient: ${RECIPIENT_DESCRIPTIONS[recipient]}
+
+Your job is to TEACH, not to rewrite:
+1. Find the specific parts that sound rude, too emotional, too casual for the recipient, unclear, or unnatural.
+2. For each part give: "from" = the exact text copied character by character from the user's message (so it can be found and replaced), "to" = what to write instead for ONLY that part, "why" = one short reason in ${explanationLanguage}.
+3. Do not rewrite the whole message and do not put the full corrected message anywhere.
+4. Never change facts: numbers, dates, times, amounts, names and promises stay exactly the same.
+5. Do not add apologies or promises the user did not make.
+6. Use the speech level that fits the recipient. Keep the user's real request or refusal.
+7. At most 8 edits, most important first if there are many. If the message is already fine, return no edits and say so in "overall".
+8. "overall": one or two sentences in ${explanationLanguage} about how the message sounds now and the main lesson.`;
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
@@ -204,7 +243,7 @@ async function startServer() {
     try {
       const body = req.body ?? {};
       const message = typeof body.message === 'string' ? body.message.trim() : '';
-      const mode = body.mode === 'baseline' ? 'baseline' : 'guided';
+      const mode = body.mode === 'baseline' ? 'baseline' : body.mode === 'coach' ? 'coach' : 'guided';
       const recipient: RecipientKey =
         body.recipient in RECIPIENT_DESCRIPTIONS ? body.recipient : 'general';
       const tone: ToneKey = body.tone in TONE_DESCRIPTIONS ? body.tone : 'neutral';
@@ -229,6 +268,31 @@ async function startServer() {
       }
 
       const ai = getGeminiClient();
+
+      if (mode === 'coach') {
+        const { response, model: modelUsed } = await generateWithFallback((model) =>
+          ai.models.generateContent({
+            model,
+            contents: `Message:\n"""\n${message}\n"""`,
+            config: {
+              systemInstruction: buildCoachPrompt(recipient, EXPLANATION_LANGUAGE_NAMES[explanationLang]),
+              responseMimeType: 'application/json',
+              responseSchema: coachResponseSchema,
+              thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            },
+          })
+        );
+        const parsed = JSON.parse((response.text ?? '{}').trim()) as {
+          edits?: { from: string; to: string; why: string; kind: string }[];
+          overall?: string;
+        };
+        // keep only edits whose "from" really is in the message (the AI sometimes paraphrases it)
+        const edits = (Array.isArray(parsed.edits) ? parsed.edits : []).filter(
+          (e) => e && typeof e.from === 'string' && e.from && message.includes(e.from)
+        );
+        res.json({ mode: 'coach', modelUsed, edits, overall: parsed.overall ?? '' });
+        return;
+      }
 
       if (mode === 'baseline') {
         const naivePrompt = `Make this message polite in ${outputLanguage}: ${message}`;

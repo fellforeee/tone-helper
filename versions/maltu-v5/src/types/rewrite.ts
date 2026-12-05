@@ -18,6 +18,20 @@ export type OutputLanguage = 'ko' | 'en';
 
 export type PromptMode = 'guided' | 'baseline';
 
+// learning tab: what to change into what
+export interface CoachEdit {
+  from: string;
+  to: string;
+  why: string;
+  kind: string;
+}
+export interface CoachResult {
+  mode: 'coach';
+  modelUsed?: string;
+  edits: CoachEdit[];
+  overall: string;
+}
+
 export interface RewriteRequest {
   message: string;
   recipient: RecipientType;

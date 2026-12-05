@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MalTu</title>
+  <meta name="description" content="Turn angry or blunt drafts into polite Korean or English messages. Runs in your browser, no AI API.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="logo" href="#">MalTu</a>
+      <nav class="nav">
+        <a href="#studio" data-t="navStudio"></a>
+        <a href="#examples" data-t="navExamples"></a>
+        <a href="#faq" data-t="navFaq"></a>
+      </nav>
+      <div class="top-right">
+        <div class="seg small" id="uiLang" role="group" aria-label="Interface language">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ko">한국어</button>
+        </div>
+        <button type="button" class="btn ghost" id="headerSample" data-t="loadSample"></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <h1 data-t="heroTitle"></h1>
+      <p class="sub" data-t="heroSub"></p>
+      <p class="badge" data-t="offline"></p>
+    </section>
+
+    <section class="wrap studio" id="studio">
+      <div class="card left">
+        <div class="block">
+          <div class="block-head">
+            <h2><span data-t="step1"></span> <small class="muted" data-t="step1Opt"></small></h2>
+            <div class="links">
+              <button type="button" class="link-btn" id="randomEx" data-t="tryAnother"></button>
+              <button type="button" class="link-btn muted" id="clearDraft" data-t="clear"></button>
+            </div>
+          </div>
+          <textarea id="draft" rows="4" maxlength="2000"></textarea>
+          <div id="check" class="check" hidden aria-live="polite"></div>
+        </div>
+
+        <div class="block">
+          <h2 data-t="step2"></h2>
+          <p class="label" data-t="sendingTo"></p>
+          <div class="grid-btns" id="recipients"></div>
+          <div class="row2">
+            <div>
+              <p class="label" data-t="tone"></p>
+              <div class="seg" id="tones"></div>
+            </div>
+            <div>
+              <p class="label" data-t="rewriteIn"></p>
+              <div class="seg" id="outLang"></div>
+            </div>
+          </div>
+          <p class="label" data-t="purpose"></p>
+          <div class="chips" id="purposes"></div>
+          <label class="label inline"><span data-t="level"></span>
+            <select id="level"></select>
+          </label>
+        </div>
+
+        <div class="block">
+          <h2 data-t="step3"></h2>
+          <div id="slots"></div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="card out" id="output" aria-live="polite"></div>
+        <details class="card ai">
+          <summary id="aiTitle"></summary>
+          <p class="muted small" id="aiDesc"></p>
+          <pre id="aiPrompt"></pre>
+          <button type="button" class="btn" id="aiCopy" data-copy="prompt"></button>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap section" id="examples">
+      <div class="section-head">
+        <div>
+          <h2 data-t="examplesTitle"></h2>
+          <p class="muted" data-t="examplesSub"></p>
+        </div>
+        <div class="seg" id="exFilter"></div>
+      </div>
+      <div class="ex-grid" id="exList"></div>
+    </section>
+
+    <section class="wrap section" id="faq">
+      <h2 data-t="faqTitle"></h2>
+      <p class="muted" data-t="faqSub"></p>
+      <div class="faq-grid" id="faqList"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p data-t="footer"></p>
+      <p class="muted small">MalTu · NGUYEN NGOC LINH (2024106121) · YCS1003 인공지능의 이해와 활용 · Inspired by ColorME “Viết lại tin nhắn”</p>
+    </div>
+  </footer>
+
+  <script src="templates.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

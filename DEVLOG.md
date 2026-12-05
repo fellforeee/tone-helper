@@ -385,6 +385,35 @@ I thought about adding a Chinese and Japanese interface (or Chinese/Japanese bac
 3. Every new language adds ~50 UI strings + FAQ + example titles to maintain.
 If I continue after the class, the first one to add would be Chinese back-translation (Chinese and Vietnamese students are big groups in Korea; I should check the latest numbers), or a Vietnamese interface, which I can check myself.
 
+### MalTu v6: a new build without any AI API (made by Claude), 2026-12-05
+**Why:** the Gemini versions kept hitting the same walls: free quota (about 20 requests per day per model), 503 "high demand", API keys that were hard to set up (Netlify) and the proxy error in AI Studio. Also, "messages are not stored" was only half true, because every message went to Google. I asked Claude to forget the Gemini app and build its own site from what I learned in v1–v5, **with no API at all**.
+
+**Code:** `versions/maltu-v6/` (index.html, style.css, templates.js, data.js, app.js). No server, no build step, no key. Open `index.html`, or host it anywhere static (e.g. GitHub Pages).
+
+**How it works now:**
+1. **말투 점검 (tone check):** paste the angry draft. A list of rules (built from my 10 test messages and the problems I saw) marks expressions like ";;", "언제 돌려줄 건데요", "가만 안 있을 거예요", "왜 또", "못 해요", "너/야" to a non-friend, 반말 endings to a professor, "ASAP", "why didn't you"… with the reason and a suggestion. It also finds facts (500만원, 오후 6시, 302호…) as chips you click to insert.
+2. **Message builder:** pick recipient, tone, purpose, output language (Korean/English), and fill a few fields (e.g. extension: what / original deadline / new deadline / reason). It builds 3 versions (짧게 / 자세히 / 다른 표현) from sentence patterns per speech level (하십시오체 / 해요체 / 반말). Korean particles (을/를, 이/가, 은/는, 으로/로) are chosen automatically from the last syllable.
+3. **"이렇게 만들었어요":** why this speech level and tone, which facts were kept, which draft expressions were left out.
+4. **Optional AI:** a "copy prompt" box with the rules I refined in v3–v5 (keep facts, no invented apology, no Markdown, 3 versions). The user pastes it into any AI chat themselves; MalTu never sends it.
+
+**What got better (the v1 problems are gone by design):**
+- Numbers, dates and amounts can't change: they are inserted exactly as typed.
+- No invented apology: apology sentences exist only in the Apology purpose (v1 added "죄송하지만" on its own).
+- No Markdown, always exactly 3 versions, no quota, no 503, works offline.
+- Privacy text is now fully true: nothing leaves the browser.
+- Threats are replaced by a clear next step ("어려우시면 언제 가능한지 알려 주세요").
+
+**What got worse (honest limits):**
+- The user must split the message into fields instead of just pasting it. More work, and you need to write the fields in the output language.
+- Sentences are less varied and can sound stiff, especially if a field is written awkwardly.
+- The tone check is a word list: it misses rude expressions that are not on the list, and can flag harmless ones.
+- Only purposes with a template are supported (7).
+
+**Checked:** all 10 examples in Korean and English (outputs read one by one), manual typing + fact chips, phone width (no horizontal scroll), no console errors, **zero network requests**.
+Fixed while testing: English intro was glued to the greeting ("Hello, This is…"); complaint alt said "문제가 계속돼서" for a one-time broken delivery; "못 내요" wasn't caught by the checker.
+
+**To do:** ask a Korean friend to read the templates (especially 반말 and 하십시오체 versions); score v6 on the same 10 tests and compare with v1 and v5.
+
 ---
 
 ## Roadmap (ideas, update as you go)

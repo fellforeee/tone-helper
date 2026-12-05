@@ -8,7 +8,7 @@ import { FaqSection } from './components/FaqSection';
 import { Header } from './components/Header';
 import { RewriterWorkspace } from './components/RewriterWorkspace';
 import { TestBenchSection } from './components/TestBenchSection';
-import { ToneCheckSection } from './components/ToneCheckSection';
+import { CoachPanel } from './components/CoachPanel';
 import { FeedbackBox, FeedbackEntry, FeedbackLog } from './components/FeedbackBox';
 import { TEST_CASES } from './data/presets';
 import { UI, UiLang } from './i18n';
@@ -83,25 +83,32 @@ export default function App() {
   const [result, setResult] = useState<RewriteResponse | null>(null);
   const [resultId, setResultId] = useState(0); // new id per result, so the feedback box resets
 
-  // Two tabs: quick AI rewrite (most people just want it fast) / fix it yourself and learn (no AI).
-  const [tab, setTab] = useState<'rewrite' | 'learn'>('rewrite');
-  // Learning tab: the AI says which parts to change into what (it does not rewrite the whole message).
-  const handleCoach = async (text: string): Promise<CoachResult> => {
-    const res = await fetch('/api/rewrite', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text.trim(), recipient, explanationLang: uiLang, mode: 'coach' }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
-    return data as CoachResult;
-  };
-  const handleSendToRewriter = (text: string) => {
-    setMessage(text);
-    setResult(null);
+  // "고칠 부분 보기": the AI says which part to change into what (or suggests a full rewrite if it's too hostile).
+  const [coach, setCoach] = useState<{ result: CoachResult; checkedText: string; id: number } | null>(null);
+  const [coachLoading, setCoachLoading] = useState(false);
+  const handleCoach = async () => {
+    const text = message.trim();
+    if (!text) return;
+    setCoachLoading(true);
+    setIsLoading(true);
     setError(null);
-    setTab('rewrite');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setResult(null);
+    try {
+      const res = await fetch('/api/rewrite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, recipient, explanationLang, mode: 'coach' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+      setCoach({ result: data as CoachResult, checkedText: message, id: Date.now() });
+    } catch (err: unknown) {
+      setCoach(null);
+      setError(err instanceof Error ? err.message : 'Unable to check the message right now. Please try again.');
+    } finally {
+      setCoachLoading(false);
+      setIsLoading(false);
+    }
   };
 
   // User feedback, saved only in this browser. The developer sees it in dev mode.
@@ -158,7 +165,7 @@ export default function App() {
     setTone(tc.tone);
     setPurpose(tc.purpose);
     setError(null);
-    setTab('rewrite');
+    setCoach(null);
     const el = document.getElementById('rewriter');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -180,6 +187,7 @@ export default function App() {
 
     setIsLoading(true);
     setError(null);
+    setCoach(null);
 
     try {
       const res = await fetch('/api/rewrite', {
@@ -255,40 +263,6 @@ export default function App() {
       />
 
       <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6">
-          <div role="tablist" aria-label="Mode" className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-1.5 sm:inline-grid">
-            {(['rewrite', 'learn'] as const).map((id) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                onClick={() => setTab(id)}
-                className={`rounded-lg px-4 py-2 text-left transition-colors cursor-pointer ${
-                  tab === id ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <span className="block text-sm font-semibold">{id === 'rewrite' ? t.tabQuick : t.tabLearn}</span>
-                <span className={`block text-xs ${tab === id ? 'text-slate-300' : 'text-slate-500'}`}>
-                  {id === 'rewrite' ? t.tabQuickSub : t.tabLearnSub}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {tab === 'learn' ? (
-          <ToneCheckSection
-            t={t}
-            uiLang={uiLang}
-            recipient={recipient}
-            onRecipientChange={setRecipient}
-            onSendToRewriter={handleSendToRewriter}
-            onCoach={handleCoach}
-            onFeedback={handleFeedback}
-          />
-        ) : (
-        <>
         <RewriterWorkspace
           message={message}
           onMessageChange={setMessage}
@@ -316,6 +290,21 @@ export default function App() {
           error={error}
           onRewrite={handleRewrite}
           onLoadNextSample={handleLoadNextSample}
+          onCoach={handleCoach}
+          coachLoading={coachLoading}
+          coachPanel={
+            coach ? (
+              <CoachPanel
+                key={coach.id}
+                t={t}
+                result={coach.result}
+                checkedText={coach.checkedText}
+                message={message}
+                onMessageChange={setMessage}
+                onRewriteAll={handleRewrite}
+              />
+            ) : null
+          }
         />
 
         {result && result.mode === 'guided' && (
@@ -334,7 +323,10 @@ export default function App() {
             />
           </div>
         )}
-        </>
+        {coach && (
+          <div className="mx-auto -mt-6 max-w-6xl px-4 pb-10 sm:px-6">
+            <FeedbackBox key={coach.id} t={t} source="learn" settings={{ recipient, mode: 'coach' }} onSave={handleFeedback} />
+          </div>
         )}
 
         <TestBenchSection

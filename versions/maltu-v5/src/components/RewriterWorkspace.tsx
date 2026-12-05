@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Eraser,
+  PenLine,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -49,6 +50,10 @@ interface RewriterWorkspaceProps {
   error: string | null;
   onRewrite: () => void;
   onLoadNextSample: () => void;
+  // "고칠 부분 보기": which part to change into what
+  onCoach: () => void;
+  coachLoading: boolean;
+  coachPanel: React.ReactNode | null;
 }
 
 export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
@@ -74,6 +79,9 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
   error,
   onRewrite,
   onLoadNextSample,
+  onCoach,
+  coachLoading,
+  coachPanel,
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const outputName = outputLang === 'en' ? t.langEnglish : t.langKorean;
@@ -360,13 +368,14 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
           )}
 
           <div className="mt-auto pt-6">
+            <div className={promptMode === 'guided' ? 'grid grid-cols-1 gap-2 sm:grid-cols-2' : ''}>
             <button
               type="button"
               disabled={isLoading || !message.trim()}
               onClick={onRewrite}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors whitespace-nowrap cursor-pointer"
             >
-              {isLoading ? (
+              {isLoading && !coachLoading ? (
                 <span>{t.rewriting(outputName)}</span>
               ) : (
                 <>
@@ -379,6 +388,19 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                 </>
               )}
             </button>
+            {promptMode === 'guided' && (
+              <button
+                type="button"
+                disabled={isLoading || !message.trim()}
+                onClick={onCoach}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-700 bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <PenLine className="h-4 w-4" aria-hidden="true" />
+                {coachLoading ? t.coachLoading : t.coachButton}
+              </button>
+            )}
+            </div>
+            {promptMode === 'guided' && <p className="mt-2 text-xs leading-relaxed text-slate-500">{t.buttonsHint}</p>}
           </div>
         </div>
 
@@ -418,6 +440,8 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                 <div className="h-14 w-full rounded bg-slate-100" />
               </div>
             </div>
+          ) : coachPanel ? (
+            coachPanel
           ) : !result ? (
             <div className="flex flex-1 flex-col justify-center py-8 text-left">
               <div className="max-w-lg">

@@ -30,6 +30,9 @@ export interface CoachResult {
   modelUsed?: string;
   edits: CoachEdit[];
   overall: string;
+  rewriteRecommended: boolean;
+  rewrite: string;
+  rewriteMeaning: string;
 }
 
 export interface RewriteRequest {

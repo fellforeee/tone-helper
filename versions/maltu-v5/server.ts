@@ -216,23 +216,27 @@ const coachResponseSchema = {
       },
     },
     overall: { type: Type.STRING, description: 'One or two sentences in the explanation language: how the message sounds now, and the main lesson.' },
+    rewriteRecommended: { type: Type.BOOLEAN, description: 'true if the message is so hostile or wrong that fixing word by word makes no sense.' },
+    rewrite: { type: Type.STRING, description: 'Only when rewriteRecommended is true: one calm full version of the message for this recipient, same language as the message. Otherwise empty.' },
+    rewriteMeaning: { type: Type.STRING, description: 'Only when rewrite is given: its meaning in the explanation language. Otherwise empty.' },
   },
-  required: ['edits', 'overall'],
+  required: ['edits', 'overall', 'rewriteRecommended', 'rewrite', 'rewriteMeaning'],
 };
 
 function buildCoachPrompt(recipient: RecipientKey, explanationLanguage: string): string {
   return `You are a friendly Korean writing tutor for foreigners living in Korea.
 The user wrote (or already tried to fix) a message for this recipient: ${RECIPIENT_DESCRIPTIONS[recipient]}
 
-Your job is to TEACH, not to rewrite:
+Your job is to TEACH. Usually that means small fixes, not a rewrite:
 1. Find the specific parts that sound rude, too emotional, too casual for the recipient, unclear, or unnatural.
-2. For each part give: "from" = the exact text copied character by character from the user's message (so it can be found and replaced), "to" = what to write instead for ONLY that part, "why" = one short reason in ${explanationLanguage}.
-3. Do not rewrite the whole message and do not put the full corrected message anywhere.
-4. Never change facts: numbers, dates, times, amounts, names and promises stay exactly the same.
-5. Do not add apologies or promises the user did not make.
-6. Use the speech level that fits the recipient. Keep the user's real request or refusal.
-7. At most 8 edits, most important first if there are many. If the message is already fine, return no edits and say so in "overall".
-8. "overall": one or two sentences in ${explanationLanguage} about how the message sounds now and the main lesson.`;
+2. For each part give: "from" = the exact text copied character by character from the user's message (so it can be found and replaced), "to" = what to write instead for ONLY that part, in the same language as the message, "why" = one short reason in ${explanationLanguage}.
+3. Never change facts: numbers, dates, times, amounts, names and promises stay exactly the same.
+4. Do not add apologies or promises the user did not make.
+5. Use the speech level that fits the recipient. Keep the user's real request or refusal.
+6. Swear words, insults and threats must always go. For a close friend, the user may still sound annoyed, but the "to" text must not contain swear words, insults or threats either.
+7. At most 8 edits, most important first. If the message is already fine, return no edits, rewriteRecommended false, and say so in "overall".
+8. If most of the message is hostile (e.g. mostly swearing, insults or threats), or your edits would cover most of it, set rewriteRecommended to true, give ONE calm full version in "rewrite" (same language, right speech level, same facts and same real request) and its meaning in "rewriteMeaning". Then keep only the 2-3 edits that teach the most. Otherwise rewriteRecommended is false and rewrite is empty.
+9. "overall": one or two sentences in ${explanationLanguage} about how the message sounds now and the main lesson.`;
 }
 
 async function startServer() {
@@ -285,12 +289,23 @@ async function startServer() {
         const parsed = JSON.parse((response.text ?? '{}').trim()) as {
           edits?: { from: string; to: string; why: string; kind: string }[];
           overall?: string;
+          rewriteRecommended?: boolean;
+          rewrite?: string;
+          rewriteMeaning?: string;
         };
         // keep only edits whose "from" really is in the message (the AI sometimes paraphrases it)
         const edits = (Array.isArray(parsed.edits) ? parsed.edits : []).filter(
           (e) => e && typeof e.from === 'string' && e.from && message.includes(e.from)
         );
-        res.json({ mode: 'coach', modelUsed, edits, overall: parsed.overall ?? '' });
+        res.json({
+          mode: 'coach',
+          modelUsed,
+          edits,
+          overall: parsed.overall ?? '',
+          rewriteRecommended: !!parsed.rewriteRecommended,
+          rewrite: parsed.rewrite ?? '',
+          rewriteMeaning: parsed.rewriteMeaning ?? '',
+        });
         return;
       }
 

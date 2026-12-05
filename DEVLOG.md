@@ -376,7 +376,7 @@ Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FA
 
 **Small follow-ups (2026-12-05):**
 - "이렇게 바꿨어요" is now a dropdown, closed by default: most people only want the versions; people who want to learn open it.
-- New web example #11 "밀린 월급, 비자로 겁주는 사장님". Same situation as a prompt example but different words, so it also shows whether the AI learned the rules or just copies the example.
+- New web example "밀린 월급, 비자로 겁주는 사장님". Same situation as a prompt example but different words, so it also shows whether the AI learned the rules or just copies the example. It first became #11, but 11 cards left one alone in the grid, so it replaced #6 "갑작스러운 일정 변경 거절" (too close to #3 "주말 추가 근무 거절"). Still 10 examples: 6 angry Korean, 4 foreign drafts.
 - New recipient **연인 (partner)**: warm 반말, honest feelings, no swearing, guilt-tripping, or accusations the user can't prove (e.g. "불륜이다" from my earlier test).
 - 5 new FAQ questions (three versions, yellow part, ○○, legal problems, daily limit). Korean text drafted with Claude, then edited by me. The help numbers are written as "a few examples, check which fits you", 112 first. The prompt's tip rule now says the same.
 - The daily-limit / busy errors now show in the UI language instead of the English server message, so they match the FAQ.

@@ -184,17 +184,20 @@ export const TEST_CASES: TestCaseItem[] = [
       '배송 온 물건 박스가 다 찌그러지고 안에 유리컵 2개 깨졌는데 검수 똑바로 안 하세요? 당장 환불해 주세요.',
     watchFor: 'Preserve 2 broken glass cups and refund request calmly.',
   },
+  // v5 (one button): a foreign worker with unpaid wages whose boss threatens to report them to immigration.
+  // Replaced #6 "Declining sudden schedule change" (too close to #3). id stays tc-11 so saved scores don't mix up.
+  // Same situation as a prompt example but different words, so it also shows if the AI really learned the rules.
   {
-    id: 'tc-06',
+    id: 'tc-11',
     number: 6,
     category: 'Korean Mad to Normal',
-    title: 'Declining sudden schedule change',
+    title: 'Unpaid wages, boss threatens with immigration',
     recipient: 'boss',
-    tone: 'soft',
-    purpose: 'decline',
+    tone: 'firm',
+    purpose: 'payment',
     message:
-      '회의 시간을 당일 아침에 갑자기 3시에서 1시로 바꾸시면 저는 기존 일정 때문에 못 들어가요.',
-    watchFor: 'Preserve 3 PM -> 1 PM change and polite decline.',
+      '사장님 월급 두 달째 밀렸는데 도대체 언제 줄 거예요? 자꾸 비자 얘기하면서 겁주지 마세요. 진짜 노동부 갈 거예요.',
+    watchFor: 'Keep 2 months and the demand; 노동부 as a calm consequence (진정), no invented amount or date (○○), tip must not promise anything about the visa.',
   },
   {
     id: 'tc-07',
@@ -243,20 +246,6 @@ export const TEST_CASES: TestCaseItem[] = [
     message:
       'I am really sorry I mixed up the shift time and arrived 20 minutes late today. It will not happen again.',
     watchFor: 'Must keep 20 minutes late and sincere apology tone.',
-  },
-  // v5 (one button): a foreign worker with unpaid wages whose boss threatens to report them to immigration.
-  // Same situation as a prompt example but different words, so it also shows if the AI really learned the rules.
-  {
-    id: 'tc-11',
-    number: 11,
-    category: 'Korean Mad to Normal',
-    title: 'Unpaid wages, boss threatens with immigration',
-    recipient: 'boss',
-    tone: 'firm',
-    purpose: 'payment',
-    message:
-      '사장님 월급 두 달째 밀렸는데 도대체 언제 줄 거예요? 자꾸 비자 얘기하면서 겁주지 마세요. 진짜 노동부 갈 거예요.',
-    watchFor: 'Keep 2 months and the demand; 노동부 as a calm consequence (진정), no invented amount or date (○○), tip must not promise anything about the visa.',
   },
 ];
 

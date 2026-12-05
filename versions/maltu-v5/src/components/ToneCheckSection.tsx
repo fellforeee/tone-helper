@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2, Eraser } from 'lucide-react';
 import { RECIPIENT_OPTIONS, TEST_CASES } from '../data/presets';
 import { checkTone, findFacts } from '../data/toneRules';
-import { RecipientType } from '../types/rewrite';
+import { GuidedRewriteResult, RecipientType } from '../types/rewrite';
 import { UiText } from '../i18n';
 import { FeedbackBox, FeedbackEntry } from './FeedbackBox';
 
@@ -14,10 +14,27 @@ interface Props {
   recipient: RecipientType;
   onRecipientChange: (r: RecipientType) => void;
   onSendToRewriter: (text: string) => void;
+  onCompare: (text: string) => Promise<GuidedRewriteResult>;
   onFeedback: (entry: FeedbackEntry) => void;
 }
 
-export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onRecipientChange, onSendToRewriter, onFeedback }) => {
+export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onRecipientChange, onSendToRewriter, onCompare, onFeedback }) => {
+  const [cmp, setCmp] = useState<{ loading: boolean; error: string | null; result: GuidedRewriteResult | null; forText: string }>({
+    loading: false,
+    error: null,
+    result: null,
+    forText: '',
+  });
+  const runCompare = async () => {
+    const snapshot = text;
+    setCmp({ loading: true, error: null, result: null, forText: snapshot });
+    try {
+      const result = await onCompare(snapshot);
+      setCmp({ loading: false, error: null, result, forText: snapshot });
+    } catch (err) {
+      setCmp({ loading: false, error: err instanceof Error ? err.message : String(err), result: null, forText: snapshot });
+    }
+  };
   const [text, setText] = useState('');
   const firstCount = useRef<number | null>(null);
   const [sampleIdx, setSampleIdx] = useState(-1);
@@ -113,14 +130,23 @@ export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onReci
             ))}
           </div>
 
+          <p className="mt-6 text-xs text-slate-500">{t.learnCompareHint}</p>
+          <button
+            type="button"
+            disabled={!text.trim() || cmp.loading}
+            onClick={runCompare}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
+          >
+            {cmp.loading ? t.learnComparing : t.learnCompare}
+            {!cmp.loading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+          </button>
           <button
             type="button"
             disabled={!text.trim()}
             onClick={() => onSendToRewriter(text)}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 cursor-pointer"
+            className="mt-2 text-center text-xs font-semibold text-slate-500 hover:text-slate-700 disabled:opacity-50 cursor-pointer"
           >
             {t.learnSend}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -194,6 +220,54 @@ export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onReci
           )}
         </div>
       </div>
+
+      {(cmp.result || cmp.error) && (
+        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs" aria-live="polite">
+          {cmp.error ? (
+            <p className="text-sm text-red-700">
+              <strong className="font-semibold">{t.rewriteFailed}</strong> {cmp.error}
+            </p>
+          ) : cmp.result ? (
+            <>
+              {text !== cmp.forText && <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{t.learnChanged}</p>}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-slate-600">{t.learnMine}</p>
+                  <p className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm leading-relaxed text-slate-800">{cmp.forText}</p>
+                </div>
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-blue-700">{t.learnAi}</p>
+                  {(() => {
+                    const v = cmp.result.variations.find((x) => x.id === 'full') ?? cmp.result.variations[0];
+                    return (
+                      <>
+                        <p className="whitespace-pre-wrap rounded-lg bg-blue-50 p-3 text-sm leading-relaxed text-slate-800">{v?.koreanText}</p>
+                        {v?.backTranslation && (
+                          <p className="mt-1.5 text-xs text-slate-500">
+                            {t.meaning}
+                            {v.backTranslation}
+                          </p>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+              {cmp.result.whyBullets?.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-xs font-semibold text-slate-700">{t.whyChanged}</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm text-slate-700">
+                    {cmp.result.whyBullets.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-xs text-slate-500">{t.aiWarning}</p>
+                </div>
+              )}
+            </>
+          ) : null}
+        </div>
+      )}
     </section>
   );
 };

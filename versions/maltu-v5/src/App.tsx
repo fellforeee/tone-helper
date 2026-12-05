@@ -15,6 +15,7 @@ import { UI, UiLang } from './i18n';
 import {
   DevlogEntry,
   ExplanationLanguage,
+  GuidedRewriteResult,
   OutputLanguage,
   PromptMode,
   PurposeType,
@@ -84,6 +85,17 @@ export default function App() {
 
   // Two tabs: quick AI rewrite (most people just want it fast) / fix it yourself and learn (no AI).
   const [tab, setTab] = useState<'rewrite' | 'learn'>('rewrite');
+  // Learning tab: ask the AI for its version without leaving the tab, so the user can compare.
+  const handleCompare = async (text: string): Promise<GuidedRewriteResult> => {
+    const res = await fetch('/api/rewrite', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text.trim(), recipient, tone, purpose, explanationLang, outputLang, mode: 'guided' }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+    return data as GuidedRewriteResult;
+  };
   const handleSendToRewriter = (text: string) => {
     setMessage(text);
     setResult(null);
@@ -272,6 +284,7 @@ export default function App() {
             recipient={recipient}
             onRecipientChange={setRecipient}
             onSendToRewriter={handleSendToRewriter}
+            onCompare={handleCompare}
             onFeedback={handleFeedback}
           />
         ) : (

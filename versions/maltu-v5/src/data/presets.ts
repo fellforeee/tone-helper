@@ -286,6 +286,6 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: 'Are my messages saved or logged?',
     // v3: the v2 answer said "No" without mentioning that the text goes to Google Gemini.
-    a: 'MalTu does not store your messages in any database. But to make the rewrite, your message is sent to Google Gemini, and on the free tier Google may use it to improve its products. So do not paste private details (names, phone numbers, addresses, account numbers). Your Trial & Error table stays only in your own browser.',
+    a: 'MalTu does not store your messages in any database. But to make the rewrite, your message is sent to Google Gemini, and on the free tier Google may use it to improve its products. So do not paste private details (names, phone numbers, addresses, account numbers). Feedback you leave (👍/👎) is saved only in your own browser.',
   },
 ];

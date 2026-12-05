@@ -353,6 +353,8 @@ Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FA
 
 **English UI text rewritten:** the English hero ("Calibrated for Korean speech levels, strict number preservation…") sounded like a technical spec, not an app. Rewrote it in plain words to match the Korean: "Wrote it angry? Send it polite." Also simplified labels ("Sending to (Speech level)" → "Who is it for?", "Back-translation & notes" → "Explain the meaning in", "Rewrite in Natural Korean" → "Rewrite in Korean"). Same lesson as the Korean text: AI-written UI text needs a human read-through.
 
+**English text was weird (my feedback):** the old hero "Calibrated for Korean speech levels, strict number preservation, and clear back-translations…" sounded like a technical spec, and the FAQ used Korean terms with no explanation ("Sending casual 반말 or overly blunt 해요체…"). Found that this hero still came from the old `RewriterWorkspace.tsx` in AI Studio (v5 already has the plain "Wrote it angry? Send it polite."). Fix: replaced that file, rewrote the English FAQ in plain words, and every Korean term in English mode now comes as "English meaning (Korean)", e.g. "casual speech (반말)", "Most formal (하십시오체)".
+
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 
 **Test results:** (fill in)

@@ -202,7 +202,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                     <span className="text-xs text-slate-500 truncate">
                       {uiLang === 'ko'
                         ? selectedRecipientMeta.speechLevelHint.split(' · ')[0]
-                        : selectedRecipientMeta.speechLevelHint}
+                        : (([ko, en]) => `${en} (${ko})`)(selectedRecipientMeta.speechLevelHint.split(' · '))}
                     </span>
                   )}
                 </div>

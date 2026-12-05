@@ -18,44 +18,44 @@ export const RECIPIENT_OPTIONS: {
     id: 'general',
     label: 'General / Not sure',
     ko: '일반적인 상대',
-    speechLevelHint: '정중한 해요체 · Polite for anyone',
+    speechLevelHint: '정중한 해요체 · Polite, safe for anyone',
   },
   {
     id: 'professor',
     label: 'Professor',
     ko: '교수님',
-    speechLevelHint: '하십시오체 · Formal Deferential',
+    speechLevelHint: '하십시오체 · Most formal',
   },
   {
     id: 'boss',
     label: 'Boss / Senior',
     ko: '상사 · 선배',
-    speechLevelHint: '비즈니스 존댓말 · Workplace Polite',
+    speechLevelHint: '비즈니스 존댓말 · Polite workplace style',
   },
   // v3: split "Landlord / Service" and add Coworker + Customer (v2 had no place for them).
   {
     id: 'coworker',
     label: 'Coworker',
     ko: '직장 동료',
-    speechLevelHint: '부드러운 해요체 · Friendly Professional',
+    speechLevelHint: '부드러운 해요체 · Friendly but polite',
   },
   {
     id: 'customer',
     label: 'Customer / Client',
     ko: '고객님',
-    speechLevelHint: '정중한 존댓말 · Customer Polite',
+    speechLevelHint: '정중한 존댓말 · Very polite, like customer service',
   },
   {
     id: 'landlord',
     label: 'Landlord / Service',
     ko: '집주인',
-    speechLevelHint: '정중한 해요체 · Clear & Polite',
+    speechLevelHint: '정중한 해요체 · Polite and clear',
   },
   {
     id: 'peer',
     label: 'Friend / Peer',
     ko: '친구 · 동기',
-    speechLevelHint: '자연스러운 말투 · Natural Peer',
+    speechLevelHint: '자연스러운 말투 · Casual, like with friends',
   },
 ];
 
@@ -241,16 +241,16 @@ export const TEST_CASES: TestCaseItem[] = [
 
 export const FAQ_ITEMS: { q: string; a: string }[] = [
   {
-    q: 'Why does Korean speech level matter so much?',
-    a: 'Sending casual 반말 or overly blunt 해요체 to a professor or manager can unintentionally sound disrespectful, while overly stiff 하십시오체 to a close friend feels distant. Selecting the recipient calibrates verb endings and honorific vocabulary automatically.',
+    q: 'Why does it matter who I send it to?',
+    a: 'Korean changes its sentence endings depending on who you talk to. Casual speech (반말) or a too-direct polite style (해요체) can sound rude to a professor or a boss, while the most formal style (하십시오체) sounds cold to a close friend. When you choose the recipient, MalTu picks the right endings and polite words for you.',
   },
   {
-    q: 'Can I paste angry or emotional Korean directly?',
-    a: 'Yes. Paste blunt, frustrated, or informal Korean (such as KakaoTalk drafts with slang or exclamation marks) and MalTu strips out hostility while preserving your actual dates, amounts, and boundaries.',
+    q: 'Can I paste an angry message as it is?',
+    a: 'Yes. Paste it just as you wrote it, even with slang or lots of "!!". MalTu removes the anger but keeps your dates, amounts, and what you actually want to say.',
   },
   {
     q: 'What is the difference between Guided Studio and Simple Prompt?',
-    a: 'Guided Studio enforces recipient speech levels, tone calibration, three length variants, and strict fact preservation. Simple Prompt sends a basic one-line instruction so you can compare and observe typical unguided AI mistakes such as wrong honorifics or invented apologies.',
+    a: 'Guided Studio uses all the rules: the right speech level for the recipient, your chosen tone, three versions, and no changes to facts. Simple Prompt sends only one line ("make this polite") so you can compare and see the mistakes AI makes without rules, like the wrong speech level or an apology you never made.',
   },
   {
     q: 'Are my messages saved or logged?',

@@ -351,6 +351,8 @@ Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FA
 - **Feedback from users:** after an AI result: 👍/👎, which version was best (짧게/자세히/다른 표현), optional comment. In the learning tab: 👍/👎 + "missed or wrongly marked expressions" (this is how the word list can grow). Saved only in the browser (`maltu_feedback_v1`); in dev mode a "사용자 의견" table can be copied as Markdown for the DEVLOG. To collect feedback from other people's phones, put a Google Form link in `FEEDBACK_FORM_URL`.
 - Decision: the learning tab does NOT make a full corrected sentence. If it did, it would be the same as tab 1 and the user would stop fixing it themselves.
 
+**English UI text rewritten:** the English hero ("Calibrated for Korean speech levels, strict number preservation…") sounded like a technical spec, not an app. Rewrote it in plain words to match the Korean: "Wrote it angry? Send it polite." Also simplified labels ("Sending to (Speech level)" → "Who is it for?", "Back-translation & notes" → "Explain the meaning in", "Rewrite in Natural Korean" → "Rewrite in Korean"). Same lesson as the Korean text: AI-written UI text needs a human read-through.
+
 **To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
 
 **Test results:** (fill in)

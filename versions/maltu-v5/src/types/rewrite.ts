@@ -18,23 +18,6 @@ export type OutputLanguage = 'ko' | 'en';
 
 export type PromptMode = 'guided' | 'baseline';
 
-// learning tab: what to change into what
-export interface CoachEdit {
-  from: string;
-  to: string;
-  why: string;
-  kind: string;
-}
-export interface CoachResult {
-  mode: 'coach';
-  modelUsed?: string;
-  edits: CoachEdit[];
-  overall: string;
-  rewriteRecommended: boolean;
-  rewrite: string;
-  rewriteMeaning: string;
-}
-
 export interface RewriteRequest {
   message: string;
   recipient: RecipientType;
@@ -45,20 +28,31 @@ export interface RewriteRequest {
   mode: PromptMode;
 }
 
+// v5 (one button): three versions that differ in approach + a short comment, from ONE request.
 export interface RewriteVariation {
-  id: 'short' | 'full' | 'alternative';
+  id: 'soft' | 'standard' | 'short';
   labelKo: string;
   labelEn: string;
-  koreanText: string;
+  koreanText: string; // name kept from v1; can be English
   backTranslation: string;
+  added: string[]; // sentences the AI suggested that the user did not say (highlighted)
+}
+
+export interface RewritePoint {
+  from: string;
+  to: string;
+  why: string;
 }
 
 export interface GuidedRewriteResult {
   mode: 'guided';
+  modelUsed?: string;
   detectedInputLanguage: string;
   speechLevelUsed: string;
+  overall: string;
+  points: RewritePoint[];
+  tip: string;
   variations: RewriteVariation[];
-  whyBullets: string[];
   preservedFacts: string[];
 }
 

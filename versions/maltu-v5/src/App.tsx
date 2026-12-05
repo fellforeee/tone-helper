@@ -3,18 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FaqSection } from './components/FaqSection';
 import { Header } from './components/Header';
 import { RewriterWorkspace } from './components/RewriterWorkspace';
 import { TestBenchSection } from './components/TestBenchSection';
-import { CoachPanel } from './components/CoachPanel';
 import { FeedbackBox, FeedbackEntry, FeedbackLog } from './components/FeedbackBox';
 import { TEST_CASES } from './data/presets';
 import { UI, UiLang } from './i18n';
 import {
   DevlogEntry,
-  CoachResult,
   ExplanationLanguage,
   OutputLanguage,
   PromptMode,
@@ -22,7 +20,6 @@ import {
   RecipientType,
   RewriteResponse,
   TestCaseItem,
-  ToneType,
 } from './types/rewrite';
 
 const DEVLOG_STORAGE_KEY = 'maltu_devlog_v1';
@@ -70,11 +67,11 @@ export default function App() {
   };
   const t = UI[uiLang];
 
-  // v4: start empty with "General / Not sure" + neutral tone, so a user can just paste and click.
+  // v4: start empty with "General / Not sure", so a user can just paste and click.
+  // v5 (one button): no tone choice any more. The three versions (soft / standard / short) cover it.
   const [sampleIndex, setSampleIndex] = useState<number>(-1);
   const [message, setMessage] = useState<string>('');
   const [recipient, setRecipient] = useState<RecipientType>('general');
-  const [tone, setTone] = useState<ToneType>('neutral');
   const [purpose, setPurpose] = useState<PurposeType>('general');
   const [explanationLang, setExplanationLang] = useState<ExplanationLanguage>('en');
   const [outputLang, setOutputLang] = useState<OutputLanguage>('ko');
@@ -83,33 +80,10 @@ export default function App() {
   const [result, setResult] = useState<RewriteResponse | null>(null);
   const [resultId, setResultId] = useState(0); // new id per result, so the feedback box resets
 
-  // "고칠 부분 보기": the AI says which part to change into what (or suggests a full rewrite if it's too hostile).
-  const [coach, setCoach] = useState<{ result: CoachResult; checkedText: string; id: number } | null>(null);
-  const [coachLoading, setCoachLoading] = useState(false);
-  const handleCoach = async () => {
-    const text = message.trim();
-    if (!text) return;
-    setCoachLoading(true);
-    setIsLoading(true);
-    setError(null);
-    setResult(null);
-    try {
-      const res = await fetch('/api/rewrite', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, recipient, explanationLang, mode: 'coach' }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
-      setCoach({ result: data as CoachResult, checkedText: message, id: Date.now() });
-    } catch (err: unknown) {
-      setCoach(null);
-      setError(err instanceof Error ? err.message : 'Unable to check the message right now. Please try again.');
-    } finally {
-      setCoachLoading(false);
-      setIsLoading(false);
-    }
-  };
+  // Save AI requests: the same message + settings gives the same result again without calling the AI.
+  // Kept in memory only (gone when the page is closed), so messages are still not saved anywhere.
+  const cacheRef = useRef(new Map<string, RewriteResponse>());
+  const [fromCache, setFromCache] = useState(false);
 
   // User feedback, saved only in this browser. The developer sees it in dev mode.
   const [feedback, setFeedback] = useState<FeedbackEntry[]>(() => {
@@ -162,10 +136,8 @@ export default function App() {
   const handleLoadSample = (tc: TestCaseItem) => {
     setMessage(tc.message);
     setRecipient(tc.recipient);
-    setTone(tc.tone);
     setPurpose(tc.purpose);
     setError(null);
-    setCoach(null);
     const el = document.getElementById('rewriter');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -185,23 +157,31 @@ export default function App() {
       return;
     }
 
+    const requestBody = {
+      message: trimmed,
+      recipient,
+      purpose,
+      explanationLang,
+      outputLang,
+      mode: promptMode,
+    };
+    const cacheKey = JSON.stringify(requestBody);
+    const cached = cacheRef.current.get(cacheKey);
+    if (cached) {
+      setError(null);
+      setResult(cached);
+      setFromCache(true);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
-    setCoach(null);
 
     try {
       const res = await fetch('/api/rewrite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: trimmed,
-          recipient,
-          tone,
-          purpose,
-          explanationLang,
-          outputLang,
-          mode: promptMode,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       const data = await res.json();
@@ -209,7 +189,9 @@ export default function App() {
         throw new Error(data?.error || `Request failed (${res.status})`);
       }
 
+      cacheRef.current.set(cacheKey, data as RewriteResponse);
       setResult(data as RewriteResponse);
+      setFromCache(false);
       setResultId((n) => n + 1);
     } catch (err: unknown) {
       const errMsg =
@@ -268,8 +250,6 @@ export default function App() {
           onMessageChange={setMessage}
           recipient={recipient}
           onRecipientChange={setRecipient}
-          tone={tone}
-          onToneChange={setTone}
           purpose={purpose}
           onPurposeChange={setPurpose}
           explanationLang={explanationLang}
@@ -290,21 +270,7 @@ export default function App() {
           error={error}
           onRewrite={handleRewrite}
           onLoadNextSample={handleLoadNextSample}
-          onCoach={handleCoach}
-          coachLoading={coachLoading}
-          coachPanel={
-            coach ? (
-              <CoachPanel
-                key={coach.id}
-                t={t}
-                result={coach.result}
-                checkedText={coach.checkedText}
-                message={message}
-                onMessageChange={setMessage}
-                onRewriteAll={handleRewrite}
-              />
-            ) : null
-          }
+          fromCache={fromCache}
         />
 
         {result && result.mode === 'guided' && (
@@ -313,19 +279,14 @@ export default function App() {
               key={resultId}
               t={t}
               source="rewrite"
-              settings={{ recipient, tone, purpose, outputLang, model: (result as { modelUsed?: string }).modelUsed ?? '' }}
+              settings={{ recipient, purpose, outputLang, model: (result as { modelUsed?: string }).modelUsed ?? '' }}
               bestOptions={[
+                { id: 'soft', label: uiLang === 'ko' ? '부드럽게' : 'Soft' },
+                { id: 'standard', label: uiLang === 'ko' ? '기본' : 'Standard' },
                 { id: 'short', label: uiLang === 'ko' ? '짧게' : 'Short' },
-                { id: 'full', label: uiLang === 'ko' ? '자세히' : 'Full' },
-                { id: 'alternative', label: uiLang === 'ko' ? '다른 표현' : 'Alternative' },
               ]}
               onSave={handleFeedback}
             />
-          </div>
-        )}
-        {coach && (
-          <div className="mx-auto -mt-6 max-w-6xl px-4 pb-10 sm:px-6">
-            <FeedbackBox key={coach.id} t={t} source="learn" settings={{ recipient, mode: 'coach' }} onSave={handleFeedback} />
           </div>
         )}
 

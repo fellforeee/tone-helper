@@ -12,7 +12,6 @@ const PORT = 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
 type RecipientKey = 'general' | 'professor' | 'boss' | 'coworker' | 'customer' | 'landlord' | 'peer';
-type ToneKey = 'soft' | 'neutral' | 'firm';
 type PurposeKey =
   | 'general'
   | 'decline'
@@ -38,14 +37,7 @@ const RECIPIENT_DESCRIPTIONS: Record<RecipientKey, string> = {
   landlord:
     'Landlord, building manager, customer service you contact, or a vendor (집주인/관리인/고객센터/거래처). Use polite, standard 해요체 that stays respectful while holding clear practical boundaries.',
   peer:
-    'Close friend, classmate, or peer teammate (친구/동기). Use natural, non-robotic Korean—either relaxed 반말 or polite-friendly 해요체 depending on the requested firmness, removing hostility while keeping it human.',
-};
-
-const TONE_DESCRIPTIONS: Record<ToneKey, string> = {
-  soft: '부드럽게 (Soft & Gentle): Warm, considerate, using gentle Korean cushion expressions (혹시 괜찮으시다면, 번거로우시겠지만, 양해 부탁드립니다) without sounding insincere.',
-  neutral:
-    '담백하게 (Neutral & Calm): Direct, composed, zero emotional heat, concise and objective without excessive apologies or fluff.',
-  firm: '단호하게 (Firm & Clear): Polite Korean grammar paired with unmistakable boundaries (어렵습니다, 기한 내 확인 부탁드립니다). Remove insults, anger, exclamation marks, or sarcasm, but do NOT weaken the user’s core refusal or demand.',
+    'Close friend (친구) → natural 반말. Classmate or teammate you are not close to (동기, 조원) → friendly 해요체. Remove hostility but keep it human, not robotic.',
 };
 
 const PURPOSE_DESCRIPTIONS: Record<PurposeKey, string> = {
@@ -136,107 +128,170 @@ async function generateWithFallback<T>(
   throw lastError;
 }
 
+// v5 (one button): ONE request gives a short comment + three rewrites that differ in approach.
+// Before, "rewrite" and "show what to fix" were two buttons = two requests for people who wanted both.
 const guidedResponseSchema = {
   type: Type.OBJECT,
   properties: {
     detectedInputLanguage: {
       type: Type.STRING,
-      description: 'Short label of detected input language, e.g. "Korean (informal/angry)", "English", "Vietnamese".',
+      description: 'Short label of the input language, e.g. "Korean (angry, 반말)", "Vietnamese".',
     },
     speechLevelUsed: {
       type: Type.STRING,
-      description: 'Short Korean + English label of the speech level applied, e.g. "하십시오체 · 격식 존댓말 (Formal Deferential)".',
+      description: 'Short label of the speech level used, e.g. "하십시오체 · Formal polite".',
     },
-    shortText: {
+    overall: {
       type: Type.STRING,
-      description: 'Variation 1 (짧게): Concise 1-2 sentence KakaoTalk/SMS-ready message in the output language.',
+      description: '1-2 sentences in the explanation language: what made the original sound rude or unnatural, and how a native speaker would say it instead.',
     },
-    shortBackTranslation: {
+    points: {
+      type: Type.ARRAY,
+      description: 'Up to 3 most important changes. Empty if the message was already fine.',
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          from: { type: Type.STRING, description: "Part of the user's message, copied EXACTLY character by character." },
+          to: { type: Type.STRING, description: 'What it became, in the output language. Empty string if it was removed.' },
+          why: { type: Type.STRING, description: 'One short reason in the explanation language.' },
+        },
+        required: ['from', 'to', 'why'],
+      },
+    },
+    tip: {
       type: Type.STRING,
-      description: 'Accurate back-translation of shortText into the requested explanation language.',
+      description: 'Optional, in the explanation language: something the user MIGHT add if it is true, or official help to ask. Never promise a legal outcome. Empty string if nothing.',
     },
-    fullText: {
-      type: Type.STRING,
-      description: 'Variation 2 (자세히): Complete message in the output language with appropriate greeting, clear body, and closing.',
-    },
-    fullBackTranslation: {
-      type: Type.STRING,
-      description: 'Accurate back-translation of fullText into the requested explanation language.',
-    },
-    alternativeText: {
-      type: Type.STRING,
-      description: 'Variation 3 (다른 표현): A genuinely distinct, natural phrasing alternative in the output language.',
-    },
-    alternativeBackTranslation: {
-      type: Type.STRING,
-      description: 'Accurate back-translation of alternativeText into the requested explanation language.',
-    },
-    whyBullets: {
+    softText: { type: Type.STRING, description: 'Version "soft": empathy first, explain kindly. May end with ONE suggested next step.' },
+    softAdded: {
       type: Type.ARRAY,
       items: { type: Type.STRING },
-      description: '3 to 4 concise bullet points in the explanation language explaining specific wording, honorifics/politeness, and tone adjustments made.',
+      description: 'Sentences in softText that suggest something the user did NOT say (a next step, an offer, a date). Copied exactly from softText. Empty if none.',
     },
+    softMeaning: { type: Type.STRING, description: 'Meaning of softText in the explanation language.' },
+    standardText: { type: Type.STRING, description: 'Version "standard": thanks or greeting + clear, polite statement. No additions. Ready to send.' },
+    standardMeaning: { type: Type.STRING, description: 'Meaning of standardText in the explanation language.' },
+    shortText: { type: Type.STRING, description: 'Version "short": 1-2 sentences for KakaoTalk/text message.' },
+    shortMeaning: { type: Type.STRING, description: 'Meaning of shortText in the explanation language.' },
     preservedFacts: {
       type: Type.ARRAY,
       items: { type: Type.STRING },
-      description: 'List of exact numbers, dates, times, amounts, or commitments kept verbatim from the original message (empty array if none).',
+      description: 'Numbers, dates, amounts, names and commitments kept exactly from the original (empty if none).',
     },
   },
   required: [
     'detectedInputLanguage',
     'speechLevelUsed',
+    'overall',
+    'points',
+    'tip',
+    'softText',
+    'softAdded',
+    'softMeaning',
+    'standardText',
+    'standardMeaning',
     'shortText',
-    'shortBackTranslation',
-    'fullText',
-    'fullBackTranslation',
-    'alternativeText',
-    'alternativeBackTranslation',
-    'whyBullets',
+    'shortMeaning',
     'preservedFacts',
   ],
 };
 
-// Learning tab ("coach"): the AI points out WHICH parts to change and INTO WHAT, with the reason.
-// It must not rewrite the whole message, so the user still fixes it themselves.
-const coachResponseSchema = {
-  type: Type.OBJECT,
-  properties: {
-    edits: {
-      type: Type.ARRAY,
-      description: 'Specific parts to change, in the order they appear. Empty if the message is already fine.',
-      items: {
-        type: Type.OBJECT,
-        properties: {
-          from: { type: Type.STRING, description: 'The exact part of the user message to change, copied character by character.' },
-          to: { type: Type.STRING, description: 'What to write instead (only this part, not the whole message).' },
-          why: { type: Type.STRING, description: 'One short reason in the explanation language.' },
-          kind: { type: Type.STRING, description: 'One of: speech_level, rude, emotion, unclear, grammar, natural' },
-        },
-        required: ['from', 'to', 'why', 'kind'],
-      },
-    },
-    overall: { type: Type.STRING, description: 'One or two sentences in the explanation language: how the message sounds now, and the main lesson.' },
-    rewriteRecommended: { type: Type.BOOLEAN, description: 'true if the message is so hostile or wrong that fixing word by word makes no sense.' },
-    rewrite: { type: Type.STRING, description: 'Only when rewriteRecommended is true: one calm full version of the message for this recipient, same language as the message. Otherwise empty.' },
-    rewriteMeaning: { type: Type.STRING, description: 'Only when rewrite is given: its meaning in the explanation language. Otherwise empty.' },
-  },
-  required: ['edits', 'overall', 'rewriteRecommended', 'rewrite', 'rewriteMeaning'],
-};
+// Few-shot examples. Checked by me (the developer). Other cases (deposit, professor, neighbor, refund,
+// group chat, part-time shift) are NOT here on purpose: they are the test set, so the test is fair.
+const EXAMPLES_KO = `### Example 1 (recipient: customer / 고객, refusing more work)
+Message: 8번이나 고쳤는데 아직도 마음에 안 드신다고요? 이제 색을 다 바꾸라니 더는 못 해요.
+overall: "The original is sarcastic and refuses bluntly. Koreans usually show understanding, state the facts, then refuse softly."
+points: [{"from":"아직도 마음에 안 드신다고요?","to":"","why":"The rhetorical question sounds like blaming the customer."},{"from":"더는 못 해요","to":"진행하기 어려울 것 같습니다","why":"'못 해요' is too direct; '어렵습니다' is the polite way to refuse."}]
+tip: "If your contract limits the number of revisions, you could mention it."
+softText: 고객님, 마음에 쏙 드는 결과물을 원하시는 마음 충분히 이해합니다. 다만 지금까지 시안을 8번 수정해 드렸고, 전체 색상을 바꾸는 건 사실상 새로 작업하는 수준이라 현재 범위에서는 진행이 어렵습니다. 혹시 꼭 바꾸고 싶으시면 추가 작업으로 일정과 비용을 따로 안내해 드려도 될까요?
+softAdded: ["혹시 꼭 바꾸고 싶으시면 추가 작업으로 일정과 비용을 따로 안내해 드려도 될까요?"]
+standardText: 고객님, 꼼꼼하게 봐 주셔서 감사합니다. 다만 지금까지 8번 수정을 진행한 상황이라, 전체 색상 변경까지는 진행하기 어려운 점 양해 부탁드립니다.
+shortText: 고객님, 이미 8번 수정까지 진행된 상태라 전체 색상 변경은 어려워요. 양해 부탁드려요!
 
-function buildCoachPrompt(recipient: RecipientKey, explanationLanguage: string): string {
-  return `You are a friendly Korean writing tutor for foreigners living in Korea.
-The user wrote (or already tried to fix) a message for this recipient: ${RECIPIENT_DESCRIPTIONS[recipient]}
+### Example 2 (recipient: boss / 사장님, unpaid wages, a dispute)
+Message: 사장님 3달째 월급 안 주고 뭐하는 거예요? 출입국에 신고한다고 협박하지 마세요. 저도 노동부에 다 신고할 거예요.
+overall: "This message may become evidence later, so calm facts help you most: months, amount, and a clear request."
+points: [{"from":"뭐하는 거예요?","to":"","why":"Only blame, no information."},{"from":"협박하지 마세요","to":"출입국 신고 말씀은 임금 문제와는 별개라고 생각합니다","why":"Still pushes back, calmly, and records what the employer said."},{"from":"다 신고할 거예요","to":"고용노동부에 진정을 넣을 수밖에 없습니다","why":"For unpaid wages the right word is 진정, not 신고."}]
+tip: "Keep these messages, your contract (근로계약서) and work records. You can ask 고용노동부 (1350) or 외국인력상담센터 (1644-0644); for visa questions, 1345. Ask them to confirm before you act."
+softText: 사장님, 안녕하세요. ○○입니다. 말씀드리기 조심스럽지만, ○월부터 3개월째 월급을 받지 못해서 연락드립니다. 밀린 월급 ○○○만 원을 ○월 ○일까지 지급해 주실 수 있을까요?
+softAdded: ["밀린 월급 ○○○만 원을 ○월 ○일까지 지급해 주실 수 있을까요?"]
+standardText: 사장님, ○○입니다. ○월부터 3개월 동안 월급을 받지 못했습니다. 밀린 월급 지급을 정식으로 요청드립니다. 출입국 신고 말씀은 임금 문제와는 별개라고 생각합니다. 지급이 계속 미뤄지면 부득이하게 고용노동부에 진정을 넣을 수밖에 없습니다.
+shortText: 사장님, 3개월째 월급이 안 들어와서요. 언제 지급해 주실 수 있는지 알려 주세요.
 
-Your job is to TEACH. Usually that means small fixes, not a rewrite:
-1. Find the specific parts that sound rude, too emotional, too casual for the recipient, unclear, or unnatural.
-2. For each part give: "from" = the exact text copied character by character from the user's message (so it can be found and replaced), "to" = what to write instead for ONLY that part, in the same language as the message, "why" = one short reason in ${explanationLanguage}.
-3. Never change facts: numbers, dates, times, amounts, names and promises stay exactly the same.
-4. Do not add apologies or promises the user did not make.
-5. Use the speech level that fits the recipient. Keep the user's real request or refusal.
-6. Swear words, insults and threats must always go. For a close friend, the user may still sound annoyed, but the "to" text must not contain swear words, insults or threats either.
-7. At most 8 edits, most important first. If the message is already fine, return no edits, rewriteRecommended false, and say so in "overall".
-8. If most of the message is hostile (e.g. mostly swearing, insults or threats), or your edits would cover most of it, set rewriteRecommended to true, give ONE calm full version in "rewrite" (same language, right speech level, same facts and same real request) and its meaning in "rewriteMeaning". Then keep only the 2-3 edits that teach the most. Otherwise rewriteRecommended is false and rewrite is empty.
-9. "overall": one or two sentences in ${explanationLanguage} about how the message sounds now and the main lesson.`;
+### Example 3 (recipient: close friend / 친구, 반말)
+Message: 야 너 또 늦냐? 진짜 짜증나 맨날 이러네 ㅅㅂ
+overall: "With a friend you can say you are annoyed, just without swearing. Talk about your feeling instead of attacking them."
+points: [{"from":"ㅅㅂ","to":"","why":"Swearing."},{"from":"맨날 이러네","to":"요즘 자주 늦어서 좀 서운해","why":"Your own feeling sounds less like an attack than 'always'."}]
+tip: ""
+softText: 야, 오늘도 늦네 ㅠ 요즘 자주 늦어서 솔직히 좀 서운해. 다음엔 늦을 것 같으면 미리 말해 줄래?
+softAdded: ["다음엔 늦을 것 같으면 미리 말해 줄래?"]
+standardText: 너 또 늦는 거야? 맨날 늦으니까 나도 좀 짜증 나. 다음부턴 시간 좀 지켜 줘.
+shortText: 또 늦어? 😤 어디쯤이야?`;
+
+const EXAMPLES_EN = `### Example (recipient: professor, output in English)
+Message: 교수님 과제 마감 왜 갑자기 앞당기세요? 이러면 아무도 못 해요.
+overall: "English has no honorific endings; politeness comes from softer questions (Could you…, I was wondering…) and 'Dear Professor + name'."
+points: [{"from":"왜 갑자기 앞당기세요?","to":"I noticed the deadline has been moved earlier","why":"State what happened instead of asking 'why'."},{"from":"아무도 못 해요","to":"Many of us are finding it difficult","why":"'Nobody' is an exaggeration; soften it."}]
+tip: ""
+softText: Dear Professor ○○, I hope you're doing well. I noticed the assignment deadline has been moved earlier, and I'm a little worried I won't be able to finish it to a good standard in time. Would it be possible to keep the original deadline, or extend it by a few days?
+softAdded: ["Would it be possible to keep the original deadline, or extend it by a few days?"]
+standardText: Dear Professor ○○, I saw that the assignment deadline has been moved up. Many of us are finding it difficult to finish in the shorter time. Could you let us know if there is any flexibility?
+shortText: Hi Professor ○○, is the new deadline final? It would be hard for many of us to finish in time.`;
+
+function buildGuidedPrompt(opts: {
+  recipient: RecipientKey;
+  purpose: PurposeKey;
+  outputLanguage: string;
+  explanationLanguage: string;
+}): string {
+  const { recipient, purpose, outputLanguage, explanationLanguage } = opts;
+  const isKo = outputLanguage === 'Korean';
+  const native = isKo ? 'Korean' : 'English';
+  const structure = isKo
+    ? `- Do NOT swap words one by one. Rebuild the message the way Koreans structure it:
+  (1) cushion / empathy or thanks → (2) the facts → (3) the main point → (4) a softened ending (양해 부탁드립니다, ~해 주시면 감사하겠습니다 …).
+- Turn blame into a neutral fact, a complaint into a request, a flat refusal into a soft refusal (~기 어려울 것 같습니다).
+- If the recipient may simply not know (neighbors, sellers), assume good faith (혹시 모르실 수도 있어서).
+- If the input is not Korean, write it as a Korean would say it, not as a translation (avoid 번역투).
+- Speech level: ${RECIPIENT_DESCRIPTIONS[recipient]} Never use 반말 unless the recipient is a close friend. Group recipients (조원, 여러분): 해요체.`
+    : `- Use English politeness, not translated Korean: "Dear Professor X", "Could you…", "I was wondering if…". Do not translate Korean cushion phrases literally.
+- Turn blame into a neutral fact, a complaint into a request, a flat refusal into a soft refusal.
+- Politeness level: formal for professors, bosses and customers; friendly-professional for coworkers; casual but kind for friends. Recipient: ${RECIPIENT_DESCRIPTIONS[recipient].split('(')[0].trim()}.`;
+
+  return `You are a communication coach for foreigners living in Korea. The user wrote a message that may be angry, blunt, or written in another language. Rewrite it the way a polite, socially skilled ${native} native speaker would actually write it to this recipient.
+
+## What "native" means here
+${structure}
+- Remove swearing, insults, sarcasm and angry threats completely, even for a friend. With a friend, honest feelings are fine ("서운해", "좀 짜증 나") as the user's own feeling, not as an attack.
+- Emotional exaggeration (맨날, 아무도, 절대, "always", "nobody") may be softened. Real numbers, dates and facts may not.
+${purpose !== 'general' ? `- The user's goal: ${PURPOSE_DESCRIPTIONS[purpose]}\n` : ''}
+## Boundaries
+ALLOWED freely: greetings, empathy, thanks, cushion words (죄송하지만, 바쁘신데 are cushions, not admitting fault), reordering, dropping unnecessary emotion or old complaints.
+NEVER:
+- change facts, numbers, dates, names;
+- invent apologies for things the user did not admit;
+- invent details the user did not give (which tasks, what was agreed, which law applies);
+- add institutions, laws or actions the user did not mention (you may correct the term for one they did mention, e.g. 신고 → 진정 for unpaid wages);
+- flip the intent (a refusal stays a refusal, a demand stays a demand).
+If needed info is missing (room number, date, amount, name), write ○○ placeholders. For attachments write [사진 첨부]. Never make the info up.
+If the user states a legitimate consequence (legal steps, reporting, telling the manager), keep it in "standard" as a calm statement (e.g. 부득이하게 법적 절차를 알아볼 수밖에 없을 것 같습니다). "soft" and "short" may leave it out.
+In disputes (money, wages, housing, contracts), write as if the message may become evidence: facts, amounts, dates, a clear request. Remove accusations that could cause legal trouble for the user (사기, 도둑) and describe the facts instead.
+ALLOWED ONLY IF MARKED: a suggested next step the user did not say (offering paid extra work, a call, a deadline). Only "soft" may contain it, and every such sentence must be copied exactly into "softAdded". "standard" and "short" must not contain any.
+
+## Three versions that differ in approach, not just length
+- soft: empathy first, explain kindly, may end with ONE marked next step.
+- standard: greeting or thanks + clear, polite statement. Ready to send.
+- short: 1–2 sentences for KakaoTalk or a text message. ${isKo ? 'May be one step more casual (해요체) if the recipient allows it; keep it formal for 교수님, 상사 and 고객.' : 'Keep it formal for professors, bosses and customers.'}
+All three in ${outputLanguage}, plain text, no Markdown.
+
+## Comment (short, for learning)
+- overall: 1–2 sentences in ${explanationLanguage}.
+- points: up to 3, most important first. "from" copied EXACTLY from the user's message; "to" in ${outputLanguage} (empty if removed); "why" in ${explanationLanguage}. Keep Korean words in Hangul inside explanations so the user learns them.
+- tip: optional, in ${explanationLanguage}. Something the user might add if true, or official help (1345 visa/stay, 1350 labor, 1372 consumer). Always say to confirm with them; never promise an outcome (visa, winning, being safe).
+- softMeaning, standardMeaning, shortMeaning: the meaning in ${explanationLanguage}.
+
+## Examples (learn the style; never copy these sentences for other messages; write explanations in ${explanationLanguage})
+${isKo ? EXAMPLES_KO : EXAMPLES_EN}`;
 }
 
 async function startServer() {
@@ -247,10 +302,9 @@ async function startServer() {
     try {
       const body = req.body ?? {};
       const message = typeof body.message === 'string' ? body.message.trim() : '';
-      const mode = body.mode === 'baseline' ? 'baseline' : body.mode === 'coach' ? 'coach' : 'guided';
+      const mode = body.mode === 'baseline' ? 'baseline' : 'guided';
       const recipient: RecipientKey =
         body.recipient in RECIPIENT_DESCRIPTIONS ? body.recipient : 'general';
-      const tone: ToneKey = body.tone in TONE_DESCRIPTIONS ? body.tone : 'neutral';
       const purpose: PurposeKey =
         body.purpose in PURPOSE_DESCRIPTIONS ? body.purpose : 'general';
       const explanationLang: LangKey =
@@ -272,42 +326,6 @@ async function startServer() {
       }
 
       const ai = getGeminiClient();
-
-      if (mode === 'coach') {
-        const { response, model: modelUsed } = await generateWithFallback((model) =>
-          ai.models.generateContent({
-            model,
-            contents: `Message:\n"""\n${message}\n"""`,
-            config: {
-              systemInstruction: buildCoachPrompt(recipient, EXPLANATION_LANGUAGE_NAMES[explanationLang]),
-              responseMimeType: 'application/json',
-              responseSchema: coachResponseSchema,
-              thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-            },
-          })
-        );
-        const parsed = JSON.parse((response.text ?? '{}').trim()) as {
-          edits?: { from: string; to: string; why: string; kind: string }[];
-          overall?: string;
-          rewriteRecommended?: boolean;
-          rewrite?: string;
-          rewriteMeaning?: string;
-        };
-        // keep only edits whose "from" really is in the message (the AI sometimes paraphrases it)
-        const edits = (Array.isArray(parsed.edits) ? parsed.edits : []).filter(
-          (e) => e && typeof e.from === 'string' && e.from && message.includes(e.from)
-        );
-        res.json({
-          mode: 'coach',
-          modelUsed,
-          edits,
-          overall: parsed.overall ?? '',
-          rewriteRecommended: !!parsed.rewriteRecommended,
-          rewrite: parsed.rewrite ?? '',
-          rewriteMeaning: parsed.rewriteMeaning ?? '',
-        });
-        return;
-      }
 
       if (mode === 'baseline') {
         const naivePrompt = `Make this message polite in ${outputLanguage}: ${message}`;
@@ -331,33 +349,17 @@ async function startServer() {
         return;
       }
 
-      const targetExplanationLanguage = EXPLANATION_LANGUAGE_NAMES[explanationLang];
-      // v3: speech-level rule depends on the output language.
-      const speechLevelRule =
-        outputLang === 'ko'
-          ? `Strictly follow the target recipient's Korean speech level:\n   - ${RECIPIENT_DESCRIPTIONS[recipient]}`
-          : `Write natural English with the politeness level that fits this recipient (formal for professors, bosses and customers; friendly-professional for coworkers; casual but kind for friends). Recipient: ${RECIPIENT_DESCRIPTIONS[recipient].split('(')[0].trim()}.`;
-      const systemInstruction = `You are a communication specialist helping foreigners in Korea turn angry, blunt, or rough drafts into natural, culturally accurate ${outputLanguage} messages.
-
-STRICT RULES:
-1. INPUT TYPES: The user's input may be angry/informal Korean (e.g., 반말, 욕설, 짜증, 공격적인 표현) OR a draft in English, Vietnamese, or another language. Always write all three variations in natural ${outputLanguage}. Plain text only: no Markdown (no **, no >, no bullet points) inside the variations.
-2. NEVER INVENT OR ALTER FACTS: Preserve every number, date, deadline, currency amount, percentage, person's name, and concrete commitment from the user's message exactly as stated. Do NOT invent new promises, fake excuses, or extra apologies that contradict the user's intent (unless Purpose is Apology or a brief standard Korean greeting).
-3. NO EMOTIONAL LEAKAGE: Remove profanity, sarcasm, passive-aggression, multiple question marks/exclamation marks, and hostility. Keep the user's legitimate boundary or request intact.
-4. SPEECH LEVEL / POLITENESS: ${speechLevelRule}
-5. TONE: Strictly apply this tone:
-   - ${TONE_DESCRIPTIONS[tone]}
-6. PURPOSE: Frame the message for this goal:
-   - ${PURPOSE_DESCRIPTIONS[purpose]}
-7. THREE DISTINCT VARIATIONS:
-   - shortText (짧게): Ready-to-send 1–2 sentence KakaoTalk/SMS message.
-   - fullText (자세히): Complete message with greeting, clear context, and polite closing.
-   - alternativeText (다른 표현): A genuinely different phrasing angle (different sentence structure or framing, not just swapping one word).
-8. EXPLANATION LANGUAGE: Write shortBackTranslation, fullBackTranslation, alternativeBackTranslation, and every item in whyBullets in ${targetExplanationLanguage}. If the output is Korean, keep Korean terms quoted in Hangul inside whyBullets so the user learns why specific words or endings changed. If the output language and the explanation language are the same, the back-translation can simply restate the meaning in plain words.`;
+      const systemInstruction = buildGuidedPrompt({
+        recipient,
+        purpose,
+        outputLanguage,
+        explanationLanguage: EXPLANATION_LANGUAGE_NAMES[explanationLang],
+      });
 
       const { response, model: modelUsed } = await generateWithFallback((model) =>
         ai.models.generateContent({
           model,
-          contents: `Rewrite this original message according to the rules:\n\n"""\n${message}\n"""`,
+          contents: `Message:\n"""\n${message}\n"""`,
           config: {
             systemInstruction,
             responseMimeType: 'application/json',
@@ -367,49 +369,48 @@ STRICT RULES:
         })
       );
 
-      const rawJson = (response.text ?? '{}').trim();
-      const parsed = JSON.parse(rawJson) as {
-        detectedInputLanguage: string;
-        speechLevelUsed: string;
-        shortText: string;
-        shortBackTranslation: string;
-        fullText: string;
-        fullBackTranslation: string;
-        alternativeText: string;
-        alternativeBackTranslation: string;
-        whyBullets: string[];
-        preservedFacts: string[];
+      const parsed = JSON.parse((response.text ?? '{}').trim()) as {
+        detectedInputLanguage?: string;
+        speechLevelUsed?: string;
+        overall?: string;
+        points?: { from: string; to: string; why: string }[];
+        tip?: string;
+        softText?: string;
+        softAdded?: string[];
+        softMeaning?: string;
+        standardText?: string;
+        standardMeaning?: string;
+        shortText?: string;
+        shortMeaning?: string;
+        preservedFacts?: string[];
       };
+      const str = (v: unknown) => (typeof v === 'string' ? v : '');
+      const softText = str(parsed.softText);
+
+      // Checks after the AI answers (the AI sometimes paraphrases instead of copying):
+      // - a point is kept only if its "from" really is in the user's message
+      // - an "added" sentence is highlighted only if it really is in the soft version
+      const points = (Array.isArray(parsed.points) ? parsed.points : []).filter(
+        (p) => p && typeof p.from === 'string' && p.from && message.includes(p.from)
+      ).slice(0, 3);
+      const softAdded = (Array.isArray(parsed.softAdded) ? parsed.softAdded : []).filter(
+        (a) => typeof a === 'string' && a.trim() && softText.includes(a)
+      );
 
       res.json({
         mode: 'guided',
-        detectedInputLanguage: parsed.detectedInputLanguage,
-        speechLevelUsed: parsed.speechLevelUsed,
-        variations: [
-          {
-            id: 'short',
-            labelKo: '짧게',
-            labelEn: 'Short',
-            koreanText: parsed.shortText, // field name kept so the UI doesn't change; it can be English since v3
-            backTranslation: parsed.shortBackTranslation,
-          },
-          {
-            id: 'full',
-            labelKo: '자세히',
-            labelEn: 'Full',
-            koreanText: parsed.fullText,
-            backTranslation: parsed.fullBackTranslation,
-          },
-          {
-            id: 'alternative',
-            labelKo: '다른 표현',
-            labelEn: 'Alternative',
-            koreanText: parsed.alternativeText,
-            backTranslation: parsed.alternativeBackTranslation,
-          },
-        ],
         modelUsed,
-        whyBullets: Array.isArray(parsed.whyBullets) ? parsed.whyBullets : [],
+        detectedInputLanguage: str(parsed.detectedInputLanguage),
+        speechLevelUsed: str(parsed.speechLevelUsed),
+        overall: str(parsed.overall),
+        points,
+        tip: str(parsed.tip),
+        variations: [
+          // field name koreanText kept so older code still works; it can be English
+          { id: 'soft', labelKo: '부드럽게', labelEn: 'Soft', koreanText: softText, backTranslation: str(parsed.softMeaning), added: softAdded },
+          { id: 'standard', labelKo: '기본', labelEn: 'Standard', koreanText: str(parsed.standardText), backTranslation: str(parsed.standardMeaning), added: [] },
+          { id: 'short', labelKo: '짧게', labelEn: 'Short', koreanText: str(parsed.shortText), backTranslation: str(parsed.shortMeaning), added: [] },
+        ],
         preservedFacts: Array.isArray(parsed.preservedFacts) ? parsed.preservedFacts : [],
       });
     } catch (err: unknown) {

@@ -250,7 +250,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'What is the difference between Guided Studio and Simple Prompt?',
-    a: 'Guided Studio uses all the rules: the right speech level for the recipient, your chosen tone, three versions, and no changes to facts. Simple Prompt sends only one line ("make this polite") so you can compare and see the mistakes AI makes without rules, like the wrong speech level or an apology you never made.',
+    a: 'Guided Studio uses all the rules: the right speech level for the recipient, no changes to facts, example messages, and a short comment plus three versions in one request. Simple Prompt sends only one line ("make this polite") so you can compare and see the mistakes AI makes without rules, like the wrong speech level or an apology you never made.',
   },
   {
     q: 'Are my messages saved or logged?',

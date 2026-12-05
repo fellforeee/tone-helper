@@ -5,7 +5,7 @@ import {
   Check,
   Copy,
   Eraser,
-  PenLine,
+  Lightbulb,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -14,7 +14,6 @@ import {
   PURPOSE_OPTIONS,
   RECIPIENT_OPTIONS,
   OUTPUT_LANG_OPTIONS,
-  TONE_OPTIONS,
 } from '../data/presets';
 import {
   ExplanationLanguage,
@@ -23,7 +22,6 @@ import {
   PurposeType,
   RecipientType,
   RewriteResponse,
-  ToneType,
 } from '../types/rewrite';
 import { UiText } from '../i18n';
 
@@ -32,8 +30,6 @@ interface RewriterWorkspaceProps {
   onMessageChange: (val: string) => void;
   recipient: RecipientType;
   onRecipientChange: (val: RecipientType) => void;
-  tone: ToneType;
-  onToneChange: (val: ToneType) => void;
   purpose: PurposeType;
   onPurposeChange: (val: PurposeType) => void;
   explanationLang: ExplanationLanguage;
@@ -50,10 +46,36 @@ interface RewriterWorkspaceProps {
   error: string | null;
   onRewrite: () => void;
   onLoadNextSample: () => void;
-  // "고칠 부분 보기": which part to change into what
-  onCoach: () => void;
-  coachLoading: boolean;
-  coachPanel: React.ReactNode | null;
+  fromCache: boolean; // same message + settings as before: shown again without using the AI
+}
+
+// Sentences the AI added that the user never said are highlighted, so nobody promises something by mistake.
+function splitAdded(text: string, added: string[]): { text: string; added: boolean }[] {
+  const parts: { text: string; added: boolean }[] = [];
+  let rest = text;
+  while (rest) {
+    let best = -1;
+    let hit = '';
+    for (const a of added) {
+      const i = a ? rest.indexOf(a) : -1;
+      if (i !== -1 && (best === -1 || i < best)) {
+        best = i;
+        hit = a;
+      }
+    }
+    if (best === -1) {
+      parts.push({ text: rest, added: false });
+      break;
+    }
+    if (best > 0) parts.push({ text: rest.slice(0, best), added: false });
+    parts.push({ text: hit, added: true });
+    rest = rest.slice(best + hit.length);
+  }
+  return parts;
+}
+
+function removeAdded(text: string, added: string[]): string {
+  return added.reduce((t, a) => t.replace(a, ''), text).replace(/[ \t]{2,}/g, ' ').trim();
 }
 
 export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
@@ -61,8 +83,6 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
   onMessageChange,
   recipient,
   onRecipientChange,
-  tone,
-  onToneChange,
   purpose,
   onPurposeChange,
   explanationLang,
@@ -79,9 +99,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
   error,
   onRewrite,
   onLoadNextSample,
-  onCoach,
-  coachLoading,
-  coachPanel,
+  fromCache,
 }) => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const outputName = outputLang === 'en' ? t.langEnglish : t.langKorean;
@@ -242,42 +260,6 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                 </div>
               </div>
 
-              {/* Tone */}
-              <div>
-                <span className="block text-xs font-semibold text-slate-800 mb-2">
-                  {t.tone}
-                </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {TONE_OPTIONS.map((item) => {
-                    const active = tone === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => onToneChange(item.id)}
-                        title={item.detail}
-                        className={`flex flex-col items-center justify-center rounded-lg border px-2.5 py-2 text-center transition-colors cursor-pointer ${
-                          active
-                            ? 'border-blue-600 bg-blue-50/70 text-blue-950'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-                        }`}
-                      >
-                        <span className="text-xs font-semibold whitespace-nowrap">
-                          {item.ko}
-                        </span>
-                        <span
-                          className={`text-[11px] whitespace-nowrap ${
-                            active ? 'text-blue-700' : 'text-slate-500'
-                          }`}
-                        >
-                          {item.en}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Purpose */}
               <div>
                 <label
@@ -368,14 +350,13 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
           )}
 
           <div className="mt-auto pt-6">
-            <div className={promptMode === 'guided' ? 'grid grid-cols-1 gap-2 sm:grid-cols-2' : ''}>
             <button
               type="button"
               disabled={isLoading || !message.trim()}
               onClick={onRewrite}
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors whitespace-nowrap cursor-pointer"
             >
-              {isLoading && !coachLoading ? (
+              {isLoading ? (
                 <span>{t.rewriting(outputName)}</span>
               ) : (
                 <>
@@ -388,19 +369,6 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                 </>
               )}
             </button>
-            {promptMode === 'guided' && (
-              <button
-                type="button"
-                disabled={isLoading || !message.trim()}
-                onClick={onCoach}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-700 bg-white px-5 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400 transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <PenLine className="h-4 w-4" aria-hidden="true" />
-                {coachLoading ? t.coachLoading : t.coachButton}
-              </button>
-            )}
-            </div>
-            {promptMode === 'guided' && <p className="mt-2 text-xs leading-relaxed text-slate-500">{t.buttonsHint}</p>}
           </div>
         </div>
 
@@ -440,8 +408,6 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                 <div className="h-14 w-full rounded bg-slate-100" />
               </div>
             </div>
-          ) : coachPanel ? (
-            coachPanel
           ) : !result ? (
             <div className="flex flex-1 flex-col justify-center py-8 text-left">
               <div className="max-w-lg">
@@ -461,7 +427,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                       01
                     </span>
                     <span>
-                      <strong className="font-semibold text-slate-900">짧게 (Short)</strong> — {t.readyShort}
+                      <strong className="font-semibold text-slate-900">부드럽게 (Soft)</strong> — {t.readySoft}
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -469,7 +435,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                       02
                     </span>
                     <span>
-                      <strong className="font-semibold text-slate-900">자세히 (Full)</strong> — {t.readyFull}
+                      <strong className="font-semibold text-slate-900">기본 (Standard)</strong> — {t.readyStandard}
                     </span>
                   </li>
                   <li className="flex items-start gap-2.5">
@@ -477,7 +443,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                       03
                     </span>
                     <span>
-                      <strong className="font-semibold text-slate-900">다른 표현 (Alternative)</strong> — {t.readyAlt}
+                      <strong className="font-semibold text-slate-900">짧게 (Short)</strong> — {t.readyShort}
                     </span>
                   </li>
                 </ul>
@@ -532,56 +498,97 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
             </div>
           ) : (
             <div className="flex flex-col">
-              {/* Unboxed metadata header line */}
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pb-4 border-b border-slate-200 text-xs text-slate-600">
-                <span className="font-semibold text-slate-900">
-                  {result.speechLevelUsed}
-                </span>
+                <span className="font-semibold text-slate-900">{result.speechLevelUsed}</span>
                 <span aria-hidden="true">·</span>
                 <span>{t.input}: {result.detectedInputLanguage}</span>
+                {fromCache && (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{t.cachedNote}</span>
+                )}
               </div>
 
-              {/* 3 Variations separated cleanly with hairline dividers */}
+              {/* Short comment: what sounded wrong and how a native speaker would say it */}
+              {(result.overall || result.points.length > 0) && (
+                <div className="mt-4 rounded-lg bg-slate-50 p-4">
+                  <h3 className="text-xs font-semibold text-slate-900">{t.commentTitle}</h3>
+                  {result.overall && <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{result.overall}</p>}
+                  {result.points.length > 0 && (
+                    <ul className="mt-3 space-y-2">
+                      {result.points.map((p, i) => (
+                        <li key={i} className="text-sm leading-relaxed">
+                          <del className="rounded bg-red-50 px-1 text-red-700 decoration-red-400">{p.from}</del>
+                          <span className="mx-1.5 text-slate-400">→</span>
+                          {p.to.trim() ? (
+                            <ins className="rounded bg-emerald-50 px-1 font-semibold text-emerald-800 no-underline">{p.to}</ins>
+                          ) : (
+                            <span className="text-xs font-semibold text-slate-500">{t.removed}</span>
+                          )}
+                          <span className="block text-xs text-slate-600">{p.why}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {result.tip && (
+                    <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-slate-700">
+                      <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />
+                      <span>{result.tip}</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="divide-y divide-slate-200">
                 {result.variations.map((v) => {
                   const isCopied = copiedId === v.id;
+                  const added = v.added ?? [];
                   return (
-                    <div key={v.id} className="py-5 first:pt-5">
-                      <div className="flex items-center justify-between gap-4 mb-2">
+                    <div key={v.id} className="py-5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="font-semibold text-slate-900">
-                            {v.labelKo}
-                          </span>
-                          <span aria-hidden="true" className="text-slate-300">
-                            /
-                          </span>
-                          <span className="text-slate-500">{v.labelEn}</span>
+                          <span className="font-semibold text-slate-900">{uiLang === 'ko' ? v.labelKo : v.labelEn}</span>
+                          <span aria-hidden="true" className="text-slate-300">/</span>
+                          <span className="text-slate-500">{uiLang === 'ko' ? v.labelEn : v.labelKo}</span>
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(v.id, v.koreanText)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check
-                                className="h-3.5 w-3.5 text-emerald-600"
-                                aria-hidden="true"
-                              />
-                              <span className="text-emerald-700">{t.copied}</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{t.copy}</span>
-                            </>
+                        <div className="flex flex-wrap gap-1.5">
+                          {added.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleCopy(`${v.id}-plain`, removeAdded(v.koreanText, added))}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+                            >
+                              {copiedId === `${v.id}-plain` ? t.copied : t.copyWithoutAdded}
+                            </button>
                           )}
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(v.id, v.koreanText)}
+                            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            {isCopied ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                                <span className="text-emerald-700">{t.copied}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>{t.copy}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
 
                       <p className="text-base leading-relaxed font-medium text-slate-900 whitespace-pre-wrap">
-                        {v.koreanText}
+                        {splitAdded(v.koreanText, added).map((part, i) =>
+                          part.added ? (
+                            <mark key={i} className="rounded bg-amber-100 px-0.5 text-slate-900">{part.text}</mark>
+                          ) : (
+                            <React.Fragment key={i}>{part.text}</React.Fragment>
+                          )
+                        )}
                       </p>
+                      {added.length > 0 && <p className="mt-1.5 text-xs text-amber-700">{t.addedNote}</p>}
                       <p className="mt-2 text-xs leading-relaxed text-slate-600">
                         <span className="font-medium text-slate-500">{t.meaning}</span>
                         {v.backTranslation}
@@ -591,52 +598,23 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                 })}
               </div>
 
-              {/* Why it changed + Preserved Facts */}
-              <div className="border-t border-slate-200 pt-5 space-y-4">
-                {result.whyBullets.length > 0 && (
-                  <div>
-                    <h3 className="text-xs font-semibold text-slate-900 mb-2">
-                      {t.whyChanged}
-                    </h3>
-                    <ul className="space-y-1.5 text-xs leading-relaxed text-slate-600">
-                      {result.whyBullets.map((bullet, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span
-                            aria-hidden="true"
-                            className="mt-1.5 h-1 w-1 rounded-full bg-slate-400 shrink-0"
-                          />
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {/* v3: AI explanations can be wrong, so say so. */}
-                    <p className="mt-2 text-[11px] italic text-slate-400">
-                      {t.aiWarning}
-                    </p>
-                  </div>
-                )}
-
+              <div className="border-t border-slate-200 pt-4 space-y-3">
                 {result.preservedFacts.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 pt-1">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
                     <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-                      <ShieldCheck
-                        className="h-3.5 w-3.5 text-emerald-600"
-                        aria-hidden="true"
-                      />
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
                       {t.factsPreserved}
                     </span>
                     {result.preservedFacts.map((fact, idx) => (
                       <React.Fragment key={idx}>
-                        {idx > 0 && (
-                          <span aria-hidden="true" className="text-slate-300">
-                            ·
-                          </span>
-                        )}
+                        {idx > 0 && <span aria-hidden="true" className="text-slate-300">·</span>}
                         <span className="font-mono text-slate-800">{fact}</span>
                       </React.Fragment>
                     ))}
                   </div>
                 )}
+                {/* v3: AI explanations can be wrong, so say so. */}
+                <p className="text-[11px] italic text-slate-400">{t.aiWarning}</p>
               </div>
             </div>
           )}

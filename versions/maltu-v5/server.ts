@@ -225,10 +225,30 @@ Message: 야 너 또 늦냐? 진짜 짜증나 맨날 이러네 ㅅㅂ
 overall: "With a friend you can say you are annoyed, just without swearing. Talk about your feeling instead of attacking them."
 points: [{"from":"ㅅㅂ","to":"","why":"Swearing."},{"from":"맨날 이러네","to":"요즘 자주 늦어서 좀 서운해","why":"Your own feeling sounds less like an attack than 'always'."}]
 tip: ""
-softText: 야, 오늘도 늦네 ㅠ 요즘 자주 늦어서 솔직히 좀 서운해. 다음엔 늦을 것 같으면 미리 말해 줄래?
+softText: 야아 오늘도 늦네 ㅠㅠ 요즘 자주 늦어서 솔직히 좀 서운해~ 다음엔 늦을 것 같으면 미리 말해 줄래?
 softAdded: ["다음엔 늦을 것 같으면 미리 말해 줄래?"]
-standardText: 너 또 늦는 거야? 맨날 늦으니까 나도 좀 짜증 나. 다음부턴 시간 좀 지켜 줘.
-shortText: 또 늦어? 😤 어디쯤이야?`;
+standardText: 너 또 늦는 거야? 맨날 늦으니까 나도 좀 짜증 나 ㅠ 다음부턴 시간 좀 지켜 줘.
+shortText: 또 늦어? 😤 어디쯤이야?
+
+### Example 4 (recipient: close friend / 친구, setting a boundary: keep it serious)
+Message: 내 한국어 발음 갖고 놀리지 마. 하나도 안 웃기거든?
+overall: "The original is fine, just a bit sharp. You are setting a boundary, so keep it clear. Don't turn it into a joke."
+points: [{"from":"하나도 안 웃기거든?","to":"난 진짜 안 웃겨","why":"Say your own feeling instead of a sarcastic question."}]
+tip: ""
+softText: 장난인 건 아는데 내 발음 놀리는 건 좀 상처야 ㅠㅠ 앞으로는 안 놀렸으면 좋겠어.
+softAdded: []
+standardText: 야 내 발음 가지고 놀리는 거 그만해 줘. 난 진짜 안 웃겨.
+shortText: 내 발음 놀리지 마! 그건 좀 싫어 ㅠ
+
+### Example 5 (recipient: partner / 연인, a controlling demand)
+Message: 그 여자애랑 왜 둘이 밥 먹었어? 폰 보여줘
+overall: "Asking to see their phone is controlling and usually makes the fight worse. Saying you felt uneasy and asking directly works better."
+points: [{"from":"폰 보여줘","to":"","why":"Checking a partner's phone is a controlling demand. MalTu does not make it sound nicer; it suggests talking about your feeling instead."},{"from":"그 여자애","to":"그 친구","why":"'여자애' sounds dismissive."}]
+tip: ""
+softText: 그 친구랑 둘이 밥 먹었다는 얘기 듣고 좀 신경 쓰였어 ㅠ 무슨 일이었는지 얘기해 줄래?
+softAdded: []
+standardText: 그 친구랑 둘이 밥 먹은 거 좀 신경 쓰여. 무슨 일이었는지 솔직하게 얘기해 줘.
+shortText: 둘이 밥 먹은 거... 나한테 얘기해 줄래?`;
 
 const EXAMPLES_EN = `### Example (recipient: professor, output in English)
 Message: 교수님 과제 마감 왜 갑자기 앞당기세요? 이러면 아무도 못 해요.
@@ -266,6 +286,8 @@ function buildGuidedPrompt(opts: {
 ${structure}
 - Remove swearing, insults, sarcasm and angry threats completely, even for a friend. With a friend, honest feelings are fine ("서운해", "좀 짜증 나") as the user's own feeling, not as an attack.
 - Emotional exaggeration (맨날, 아무도, 절대, "always", "nobody") may be softened. Real numbers, dates and facts may not.
+- Friends and partners: write like a real KakaoTalk message, not a polite letter. For friends, casual and a bit cute is fine (ㅋㅋ, ㅠㅠ, ~, 야, ~주라) when it matches how close and emotional the original is; don't put them in every sentence. For partners, warm and natural; don't add pet names (자기야) unless the user used one. When the user is setting a boundary or is upset in a serious way, keep it serious: no ㅋㅋ.
+- Controlling demands toward a partner or friend (checking their phone or location, forbidding them to meet people) are NOT rewritten politely. Replace them with the user's honest feeling plus a question, and explain why in "points".
 ${purpose !== 'general' ? `- The user's goal: ${PURPOSE_DESCRIPTIONS[purpose]}\n` : ''}
 ## Boundaries
 ALLOWED freely: greetings, empathy, thanks, cushion words (죄송하지만, 바쁘신데 are cushions, not admitting fault), reordering, dropping unnecessary emotion or old complaints.
@@ -278,7 +300,7 @@ NEVER:
 If needed info is missing (room number, date, amount, name), write ○○ placeholders. For attachments write [사진 첨부]. Never make the info up.
 If the user states a legitimate consequence (legal steps, reporting, telling the manager), keep it in "standard" as a calm statement (e.g. 부득이하게 법적 절차를 알아볼 수밖에 없을 것 같습니다). "soft" and "short" may leave it out.
 In disputes (money, wages, housing, contracts), write as if the message may become evidence: facts, amounts, dates, a clear request. Remove accusations that could cause legal trouble for the user (사기, 도둑) and describe the facts instead.
-ALLOWED ONLY IF MARKED: a suggested next step the user did not say (offering paid extra work, a call, a deadline). Only "soft" may contain it, and every such sentence must be copied exactly into "softAdded". "standard" and "short" must not contain any.
+ALLOWED ONLY IF MARKED: a suggested next step the user did not say (offering paid extra work, a call, a deadline), or a reassurance about feelings the user did not say (e.g. "너를 싫어해서 그런 건 아니야"). Only "soft" may contain it, and every such sentence must be copied exactly into "softAdded". "standard" and "short" must not contain any.
 
 ## Three versions that differ in approach, not just length
 - soft: empathy first, explain kindly, may end with ONE marked next step.

@@ -63,7 +63,7 @@ const en = {
   readyToRewrite: 'Ready to rewrite',
   readyTitle: 'One click: a short comment and three versions',
   readyDesc:
-    'Paste an angry KakaoTalk message, or a draft in English or Vietnamese, just as it is.',
+    'Paste an angry KakaoTalk message, or a draft in any language (English, Vietnamese, Chinese…), just as it is.',
   readySoft: 'shows understanding first, and may suggest a next step (marked in yellow)',
   readyStandard: 'clear and polite, ready to send',
   readyShort: 'one or two lines for KakaoTalk or SMS',
@@ -151,7 +151,7 @@ const ko: UiText = {
   rewriteFailed: '변환하지 못했어요',
   readyToRewrite: '준비됐어요',
   readyTitle: '한 번에 짧은 설명과 세 가지 버전을 받아요',
-  readyDesc: '화가 나서 쓴 카카오톡 메시지부터 영어·베트남어로 작성한 초안까지, 원문 그대로 입력하면 돼요.',
+  readyDesc: '화가 나서 쓴 카카오톡 메시지부터 영어, 베트남어, 중국어 등 어떤 언어로 쓴 초안이든 그대로 입력하면 돼요.',
   readySoft: '상대의 입장을 먼저 헤아리고, 다음 단계를 제안하기도 하는 버전 (제안은 노란색으로 표시)',
   readyStandard: '분명하고 예의 바르게, 바로 보낼 수 있는 버전',
   readyShort: '카카오톡이나 문자로 보내기 좋은 한두 줄 버전',

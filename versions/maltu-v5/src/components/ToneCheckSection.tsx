@@ -230,7 +230,7 @@ export const ToneCheckSection: React.FC<Props> = ({ t, uiLang, recipient, onReci
                 </div>
               )}
 
-              <p className="mt-5 text-xs text-slate-500">{t.learnLimit}</p>
+              <p className="mt-5 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">{t.learnLimit}</p>
 
               <FeedbackBox key={recipient} t={t} source="learn" settings={{ recipient }} onSave={onFeedback} />
             </>

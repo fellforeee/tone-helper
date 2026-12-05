@@ -186,6 +186,9 @@ export default function App() {
 
       const data = await res.json();
       if (!res.ok) {
+        // show the daily-limit / busy errors in the UI language (the FAQ explains the limit)
+        if (data?.upstreamStatus === 429) throw new Error(t.quotaError);
+        if (data?.upstreamStatus === 503) throw new Error(t.busyError);
         throw new Error(data?.error || `Request failed (${res.status})`);
       }
 

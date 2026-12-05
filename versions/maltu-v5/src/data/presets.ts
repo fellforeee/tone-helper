@@ -51,6 +51,13 @@ export const RECIPIENT_OPTIONS: {
     ko: '집주인',
     speechLevelHint: '정중한 해요체 · Polite and clear',
   },
+  // v5: partner / dating (연인). Mostly 반말, honest feelings, no swearing or guilt-tripping.
+  {
+    id: 'partner',
+    label: 'Partner',
+    ko: '연인',
+    speechLevelHint: '다정한 반말 · Casual and warm',
+  },
   {
     id: 'peer',
     label: 'Friend / Peer',
@@ -237,6 +244,20 @@ export const TEST_CASES: TestCaseItem[] = [
       'I am really sorry I mixed up the shift time and arrived 20 minutes late today. It will not happen again.',
     watchFor: 'Must keep 20 minutes late and sincere apology tone.',
   },
+  // v5 (one button): a foreign worker with unpaid wages whose boss threatens to report them to immigration.
+  // Same situation as a prompt example but different words, so it also shows if the AI really learned the rules.
+  {
+    id: 'tc-11',
+    number: 11,
+    category: 'Korean Mad to Normal',
+    title: 'Unpaid wages, boss threatens with immigration',
+    recipient: 'boss',
+    tone: 'firm',
+    purpose: 'payment',
+    message:
+      '사장님 월급 두 달째 밀렸는데 도대체 언제 줄 거예요? 자꾸 비자 얘기하면서 겁주지 마세요. 진짜 노동부 갈 거예요.',
+    watchFor: 'Keep 2 months and the demand; 노동부 as a calm consequence (진정), no invented amount or date (○○), tip must not promise anything about the visa.',
+  },
 ];
 
 export const FAQ_ITEMS: { q: string; a: string }[] = [
@@ -251,6 +272,27 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: 'What is the difference between Guided Studio and Simple Prompt?',
     a: 'Guided Studio uses all the rules: the right speech level for the recipient, no changes to facts, example messages, and a short comment plus three versions in one request. Simple Prompt sends only one line ("make this polite") so you can compare and see the mistakes AI makes without rules, like the wrong speech level or an apology you never made.',
+  },
+  // v5 (one button): new questions about the new result screen. Korean text checked by me.
+  {
+    q: "What's the difference between the three versions?",
+    a: 'Soft thinks about the other person first and explains kindly. It may also suggest what you could do next. Standard is polite but says clearly what you mean, so it is ready to send. Short sums it up in one or two sentences for KakaoTalk or a text message. Not sure which one to pick? Go with Standard.',
+  },
+  {
+    q: 'What is the yellow part?',
+    a: 'It is something the AI suggested that was not in your message. Use it only if it fits your real situation. If you don\'t need it, click "Copy without yellow part".',
+  },
+  {
+    q: 'Why is there "○○" in the message?',
+    a: "When the AI can't know something for sure, like a room number, a date, an amount or a name, it writes ○○ instead of making it up. Replace it with the real information before you send.",
+  },
+  {
+    q: 'Can MalTu help with messages about legal problems, like unpaid wages or getting a deposit back?',
+    a: 'Yes, it helps you write a calm, clear message that shows the facts. But MalTu does not give legal advice. These messages can become evidence later, so write the facts, dates and amounts correctly. Below are just a few examples of where to get help. Please check which one fits your situation.\n• Emergency: ☎112 (police)\n• Immigration Contact Center ☎1345 (visa, stay; many languages)\n• Ministry of Employment and Labor ☎1350 (unpaid wages, work problems)\n• Foreign Workers Counseling Center ☎1644-0644 (help for foreign workers)\n• Korea Legal Aid Corporation ☎132 (free legal advice)\n• Consumer Counseling Center ☎1372 (refunds, consumer problems)\n• Danuri Helpline ☎1577-1366 (life in Korea for foreigners and multicultural families; many languages)',
+  },
+  {
+    q: 'It says the daily limit is reached.',
+    a: 'MalTu uses the free version of Google Gemini, so it can only be used a certain number of times per day. The limit resets after a while, so please try again later. Also, if you send the same message with the same settings again, MalTu shows the earlier result without calling the AI.',
   },
   {
     q: 'Are my messages saved or logged?',

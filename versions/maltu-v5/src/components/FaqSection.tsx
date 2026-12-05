@@ -29,7 +29,7 @@ export const FaqSection: React.FC<{ t: UiText; uiLang: 'en' | 'ko'; showDevTools
         {items.map((item, index) => (
           <div key={index}>
             <h3 className="text-sm font-semibold text-slate-900">{item.q}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.a}</p>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{item.a}</p>
           </div>
         ))}
       </div>

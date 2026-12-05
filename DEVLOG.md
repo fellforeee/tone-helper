@@ -374,6 +374,13 @@ Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FA
 - **Few-shot examples vs test set:** the prompt has 4 examples (customer refusal, unpaid wages, friend in 반말, English output). The other cases (deposit, professor, Vietnamese → 팀장님, neighbor noise, refund, group chat, part-time shift) are kept OUT of the prompt and used as tests. Otherwise the AI could just copy the example and the test would look better than it really is.
 - Tested with a mocked AI answer only (layout, yellow highlight, copy without the highlight, cache, no extra request). **Still to test with real Gemini.**
 
+**Small follow-ups (2026-12-05):**
+- "이렇게 바꿨어요" is now a dropdown, closed by default: most people only want the versions; people who want to learn open it.
+- New web example #11 "밀린 월급, 비자로 겁주는 사장님". Same situation as a prompt example but different words, so it also shows whether the AI learned the rules or just copies the example.
+- New recipient **연인 (partner)**: warm 반말, honest feelings, no swearing, guilt-tripping, or accusations the user can't prove (e.g. "불륜이다" from my earlier test).
+- 5 new FAQ questions (three versions, yellow part, ○○, legal problems, daily limit). Korean text drafted with Claude, then edited by me. The help numbers are written as "a few examples, check which fits you", 112 first. The prompt's tip rule now says the same.
+- The daily-limit / busy errors now show in the UI language instead of the English server message, so they match the FAQ.
+
 **English UI text rewritten:** the English hero ("Calibrated for Korean speech levels, strict number preservation…") sounded like a technical spec, not an app. Rewrote it in plain words to match the Korean: "Wrote it angry? Send it polite." Also simplified labels ("Sending to (Speech level)" → "Who is it for?", "Back-translation & notes" → "Explain the meaning in", "Rewrite in Natural Korean" → "Rewrite in Korean"). Same lesson as the Korean text: AI-written UI text needs a human read-through.
 
 **English text was weird (my feedback):** the old hero "Calibrated for Korean speech levels, strict number preservation, and clear back-translations…" sounded like a technical spec, and the FAQ used Korean terms with no explanation ("Sending casual 반말 or overly blunt 해요체…"). Found that this hero still came from the old `RewriterWorkspace.tsx` in AI Studio (v5 already has the plain "Wrote it angry? Send it polite."). Fix: replaced that file, rewrote the English FAQ in plain words, and every Korean term in English mode now comes as "English meaning (Korean)", e.g. "casual speech (반말)", "Most formal (하십시오체)".

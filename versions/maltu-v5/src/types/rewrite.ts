@@ -1,4 +1,4 @@
-export type RecipientType = 'general' | 'professor' | 'boss' | 'coworker' | 'customer' | 'landlord' | 'peer';
+export type RecipientType = 'general' | 'professor' | 'boss' | 'coworker' | 'customer' | 'landlord' | 'partner' | 'peer';
 
 export type ToneType = 'soft' | 'neutral' | 'firm';
 

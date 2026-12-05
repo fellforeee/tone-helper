@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowRight,
   Check,
+  ChevronDown,
   Copy,
   Eraser,
   Lightbulb,
@@ -509,9 +510,16 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
 
               {/* Short comment: what sounded wrong and how a native speaker would say it */}
               {(result.overall || result.points.length > 0) && (
-                <div className="mt-4 rounded-lg bg-slate-50 p-4">
-                  <h3 className="text-xs font-semibold text-slate-900">{t.commentTitle}</h3>
-                  {result.overall && <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{result.overall}</p>}
+                // dropdown, closed by default: most people only want the versions
+                <details className="group mt-4 rounded-lg bg-slate-50 p-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
+                    <span>
+                      {t.commentTitle}
+                      {result.points.length > 0 && <span className="ml-1 font-normal text-slate-500">({result.points.length})</span>}
+                    </span>
+                    <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  {result.overall && <p className="mt-2 text-sm leading-relaxed text-slate-700">{result.overall}</p>}
                   {result.points.length > 0 && (
                     <ul className="mt-3 space-y-2">
                       {result.points.map((p, i) => (
@@ -534,7 +542,7 @@ export const RewriterWorkspace: React.FC<RewriterWorkspaceProps> = ({
                       <span>{result.tip}</span>
                     </p>
                   )}
-                </div>
+                </details>
               )}
 
               <div className="divide-y divide-slate-200">

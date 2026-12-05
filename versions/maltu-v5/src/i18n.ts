@@ -20,6 +20,8 @@ const en = {
   copyWithoutAdded: 'Copy without yellow part',
   addedNote: 'The yellow part is a suggestion you did not write. Use it only if it is true for you.',
   cachedNote: 'Same as before: shown again without using the AI',
+  quotaError: 'Daily usage limit reached (free Gemini). Please try again later.',
+  busyError: 'Gemini is busy right now. Please try again in a minute.',
   fbTitle: 'Was this result helpful?',
   fbLearnTitle: 'Were these fixes helpful?',
   fbGood: 'Helpful',
@@ -76,8 +78,8 @@ const en = {
   examplesTitle: 'Example messages',
   examplesSub: 'Not sure what to write? Click "Load" on an example to try it.',
   load: 'Load',
-  filterAll: 'All (10)',
-  filterKo: 'Angry Korean (6)',
+  filterAll: 'All (11)',
+  filterKo: 'Angry Korean (7)',
   filterForeign: 'Foreign drafts (4)',
 
   faqTitle: 'Frequently Asked Questions',
@@ -107,6 +109,8 @@ const ko: UiText = {
   copyWithoutAdded: '노란 부분 빼고 복사',
   addedNote: '노란 부분은 원래 메시지에 없던 제안이에요. 사실에 맞을 때만 쓰세요.',
   cachedNote: '같은 내용이라 AI를 다시 쓰지 않고 보여 드려요',
+  quotaError: '오늘 사용량 한도에 도달했어요 (Gemini 무료 버전). 나중에 다시 시도해 주세요.',
+  busyError: '지금 Gemini 사용자가 많아요. 잠시 후 다시 시도해 주세요.',
   fbTitle: '이 결과가 도움이 됐나요?',
   fbLearnTitle: '고칠 부분 안내가 도움이 됐나요?',
   fbGood: '도움 됐어요',
@@ -162,8 +166,8 @@ const ko: UiText = {
   examplesTitle: '예시 메시지',
   examplesSub: '어떤 말투로 작성해야 할지 고민된다면 아래 예시를 활용해 보세요.',
   load: '불러오기',
-  filterAll: '전체 (10)',
-  filterKo: '화난 한국어 (6)',
+  filterAll: '전체 (11)',
+  filterKo: '화난 한국어 (7)',
   filterForeign: '외국어 초안 (4)',
 
   faqTitle: '자주 묻는 질문 (FAQ)',
@@ -186,6 +190,7 @@ export const TEST_TITLE_KO: Record<string, string> = {
   'Heater repair request (English draft)': '난방 고장 수리 요청 (영어)',
   'Splitting group dinner cost (Vietnamese)': '식사비 정산 요청 (베트남어)',
   'Apology for being late (English)': '지각에 대한 사과 (영어)',
+  'Unpaid wages, boss threatens with immigration': '밀린 월급, 비자로 겁주는 사장님',
 };
 
 export const CATEGORY_KO: Record<string, string> = {
@@ -205,6 +210,27 @@ export const FAQ_KO: { q: string; a: string }[] = [
   {
     q: 'Guided Studio와 Simple Prompt는 어떤 차이가 있나요?',
     a: 'Guided Studio에서는 받는 사람에 맞는 높임말, 사실 유지 규칙, 예시를 모두 적용해 짧은 설명과 세 가지 버전을 한 번에 받아요. Simple Prompt에서는 별도의 설정 없이 간단한 명령어만 입력해 결과를 만들 수 있죠. 두 방식을 비교하면서 AI가 높임말을 잘못 사용하거나, 원하지 않는 사과 표현을 덧붙이는 등의 문제도 살펴볼 수 있어요.',
+  },
+  // v5 (one button): new questions. Korean text checked and edited by me.
+  {
+    q: '세 가지 버전은 뭐가 달라요?',
+    a: "'부드럽게'는 상대방의 입장을 먼저 고려하고 배려하는 표현으로 메시지를 전달해요. 필요하면 다음에 할 수 있는 방법도 제안해 줘요. '기본'은 예의를 지키면서도 전달하고 싶은 내용을 분명하게 표현해 주기 때문에 바로 보내기 좋아요. '짧게'는 카카오톡이나 문자로 보내기 좋은 한두 문장으로 정리해 줘요. 어떤 버전을 선택할지 고민된다면 '기본'을 추천해요.",
+  },
+  {
+    q: '노란색으로 표시된 부분은 뭐예요?',
+    a: "원래 메시지에는 없지만 AI가 추가로 제안한 표현이에요. 실제 상황과 맞는 경우에만 사용하고, 필요하지 않다면 '노란 부분 빼고 복사'를 눌러 주세요.",
+  },
+  {
+    q: '문장 안에 ○○는 왜 있어요?',
+    a: '호수, 날짜, 금액, 이름처럼 AI가 정확히 알 수 없는 정보는 임의로 만들어 넣지 않고 ○○로 표시해요. 메시지를 보내기 전에 해당 부분을 실제 정보로 바꿔 주세요.',
+  },
+  {
+    q: '임금 체불이나 보증금 반환 같은 법적 문제에 관한 메시지도 작성할 수 있나요?',
+    a: '네, 사실관계가 잘 드러나도록 차분하고 명확한 메시지를 작성하는 데 도움을 드려요. 다만 MalTu는 법률 상담이나 전문적인 법률 자문을 제공하지는 않아요. 이런 메시지는 추후 증거로 활용될 수도 있으므로 사실관계와 날짜, 금액을 정확하게 작성하는 것이 중요해요. 아래는 도움받을 수 있는 곳의 몇 가지 예시이니, 내 상황에 맞는 기관을 직접 확인해 주세요.\n• 긴급 상황이라면 ☎112 (경찰)\n• 외국인종합안내센터 ☎1345 (비자·체류, 다국어 상담)\n• 고용노동부 ☎1350 (임금 체불 등 노동 문제)\n• 외국인력상담센터 ☎1644-0644 (외국인 근로자 상담)\n• 대한법률구조공단 ☎132 (무료 법률 상담)\n• 소비자상담센터 ☎1372 (환불·소비자 피해)\n• 다누리콜센터 ☎1577-1366 (다문화가족·외국인 생활 상담, 다국어)',
+  },
+  {
+    q: "'사용량 한도'라는 오류가 떠요.",
+    a: 'MalTu는 Google Gemini 무료 버전을 사용하기 때문에 하루에 이용할 수 있는 횟수에 제한이 있어요. 사용 한도는 일정 시간이 지나면 초기화되므로 나중에 다시 시도해 주세요. 또한 같은 메시지와 설정으로 다시 요청하면 AI를 새로 호출하지 않고 이전 결과를 다시 보여 드려요.',
   },
   {
     q: '입력한 메시지는 안전하게 관리되나요?',

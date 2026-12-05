@@ -11,7 +11,7 @@ const __dirname = path.dirname(__filename);
 const PORT = 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-type RecipientKey = 'general' | 'professor' | 'boss' | 'coworker' | 'customer' | 'landlord' | 'peer';
+type RecipientKey = 'general' | 'professor' | 'boss' | 'coworker' | 'customer' | 'landlord' | 'partner' | 'peer';
 type PurposeKey =
   | 'general'
   | 'decline'
@@ -36,6 +36,8 @@ const RECIPIENT_DESCRIPTIONS: Record<RecipientKey, string> = {
     'Your customer or client, e.g. you are a freelancer or shop staff (고객님). Use very polite customer-service Korean (하십시오체 or polite 해요체, 고객님, -드리겠습니다) while keeping your conditions (price, deadline, number of revisions) clear.',
   landlord:
     'Landlord, building manager, customer service you contact, or a vendor (집주인/관리인/고객센터/거래처). Use polite, standard 해요체 that stays respectful while holding clear practical boundaries.',
+  partner:
+    'Boyfriend, girlfriend or partner (연인/애인) → warm, natural 반말. Say honest feelings as the user\'s own feelings (서운해, 속상해), ask instead of accusing. No swearing, insults, threats, guilt-tripping or accusations the user cannot prove (e.g. cheating).',
   peer:
     'Close friend (친구) → natural 반말. Classmate or teammate you are not close to (동기, 조원) → friendly 해요체. Remove hostility but keep it human, not robotic.',
 };
@@ -212,7 +214,7 @@ shortText: 고객님, 이미 8번 수정까지 진행된 상태라 전체 색상
 Message: 사장님 3달째 월급 안 주고 뭐하는 거예요? 출입국에 신고한다고 협박하지 마세요. 저도 노동부에 다 신고할 거예요.
 overall: "This message may become evidence later, so calm facts help you most: months, amount, and a clear request."
 points: [{"from":"뭐하는 거예요?","to":"","why":"Only blame, no information."},{"from":"협박하지 마세요","to":"출입국 신고 말씀은 임금 문제와는 별개라고 생각합니다","why":"Still pushes back, calmly, and records what the employer said."},{"from":"다 신고할 거예요","to":"고용노동부에 진정을 넣을 수밖에 없습니다","why":"For unpaid wages the right word is 진정, not 신고."}]
-tip: "Keep these messages, your contract (근로계약서) and work records. You can ask 고용노동부 (1350) or 외국인력상담센터 (1644-0644); for visa questions, 1345. Ask them to confirm before you act."
+tip: "Keep these messages, your contract (근로계약서) and work records. For example, 고용노동부 (1350) or 외국인력상담센터 (1644-0644); for visa questions, 1345. These are only examples, so check which one fits your situation."
 softText: 사장님, 안녕하세요. ○○입니다. 말씀드리기 조심스럽지만, ○월부터 3개월째 월급을 받지 못해서 연락드립니다. 밀린 월급 ○○○만 원을 ○월 ○일까지 지급해 주실 수 있을까요?
 softAdded: ["밀린 월급 ○○○만 원을 ○월 ○일까지 지급해 주실 수 있을까요?"]
 standardText: 사장님, ○○입니다. ○월부터 3개월 동안 월급을 받지 못했습니다. 밀린 월급 지급을 정식으로 요청드립니다. 출입국 신고 말씀은 임금 문제와는 별개라고 생각합니다. 지급이 계속 미뤄지면 부득이하게 고용노동부에 진정을 넣을 수밖에 없습니다.
@@ -253,7 +255,7 @@ function buildGuidedPrompt(opts: {
 - Turn blame into a neutral fact, a complaint into a request, a flat refusal into a soft refusal (~기 어려울 것 같습니다).
 - If the recipient may simply not know (neighbors, sellers), assume good faith (혹시 모르실 수도 있어서).
 - If the input is not Korean, write it as a Korean would say it, not as a translation (avoid 번역투).
-- Speech level: ${RECIPIENT_DESCRIPTIONS[recipient]} Never use 반말 unless the recipient is a close friend. Group recipients (조원, 여러분): 해요체.`
+- Speech level: ${RECIPIENT_DESCRIPTIONS[recipient]} Never use 반말 unless the recipient is a close friend or a partner. Group recipients (조원, 여러분): 해요체.`
     : `- Use English politeness, not translated Korean: "Dear Professor X", "Could you…", "I was wondering if…". Do not translate Korean cushion phrases literally.
 - Turn blame into a neutral fact, a complaint into a request, a flat refusal into a soft refusal.
 - Politeness level: formal for professors, bosses and customers; friendly-professional for coworkers; casual but kind for friends. Recipient: ${RECIPIENT_DESCRIPTIONS[recipient].split('(')[0].trim()}.`;
@@ -287,7 +289,7 @@ All three in ${outputLanguage}, plain text, no Markdown.
 ## Comment (short, for learning)
 - overall: 1–2 sentences in ${explanationLanguage}.
 - points: up to 3, most important first. "from" copied EXACTLY from the user's message; "to" in ${outputLanguage} (empty if removed); "why" in ${explanationLanguage}. Keep Korean words in Hangul inside explanations so the user learns them.
-- tip: optional, in ${explanationLanguage}. Something the user might add if true, or official help (1345 visa/stay, 1350 labor, 1372 consumer). Always say to confirm with them; never promise an outcome (visa, winning, being safe).
+- tip: optional, in ${explanationLanguage}. Something the user might add if true, or official help given only as EXAMPLES (e.g. 112 emergency, 1345 visa/stay, 1350 labor, 132 legal aid, 1372 consumer) with "check which one fits your situation". Never promise an outcome (visa, winning, being safe).
 - softMeaning, standardMeaning, shortMeaning: the meaning in ${explanationLanguage}.
 
 ## Examples (learn the style; never copy these sentences for other messages; write explanations in ${explanationLanguage})

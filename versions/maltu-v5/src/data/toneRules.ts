@@ -41,7 +41,9 @@ export const TONE_RULES: ToneRule[] = [
     ko: '심하게 재촉하는 느낌이에요.', en: 'This pushes too hard.', fix: { ko: '"~까지" 기한으로 바꾸기', en: 'give a clear deadline instead' } },
   { re: /하라는 ?(거|건)|하라고\?|하자는 ?거/g, level: 'danger',
     ko: '비꼬는 말투로 들려요.', en: 'This sounds sarcastic.', fix: { ko: '원하는 것을 직접 말하기', en: 'say what you want directly' } },
-  { re: /잠수|어이(가)? ?없|황당|짜증|빡치|열받|미쳤/g, level: 'danger',
+  { re: /시발|씨발|씨빨|시바|ㅅㅂ|ㅆㅂ|존나|졸라|ㅈㄴ|개새|개같|병신|ㅂㅅ|지랄|꺼져|닥쳐|좆|엿 ?먹/g, level: 'danger',
+    ko: '욕설이에요. 어떤 상대에게도 보내면 안 돼요.', en: 'This is a swear word. Never send it to anyone.', fix: { ko: '빼고, 화난 이유를 차분하게 설명하기', en: 'remove it and explain calmly why you are upset' } },
+  { re: /잠수|어이(가)? ?없|황당|짜증|자증|짱나|빡치|빡쳐|열받|미쳤/g, level: 'danger',
     ko: '화난 감정이나 속어가 들어 있어요.', en: 'Angry feeling or slang.', fix: { ko: '빼 주세요', en: 'remove it' } },
   { re: /어떡해요|어떻게 하라고/g, level: 'warn',
     ko: '항의하듯 따지는 느낌이에요.', en: 'Sounds like a protest.', fix: { ko: '"~은 어려울 것 같습니다"', en: '"~은 어려울 것 같습니다" (it would be difficult)' } },
@@ -66,11 +68,15 @@ export const TONE_RULES: ToneRule[] = [
     ko: '상대를 탓하는 질문이에요.', en: 'This question blames the other person.', fix: { ko: '상황만 설명하기', en: 'describe the situation instead' } },
   { re: /\bas I (said|mentioned)\b|\bper my last (email|message)\b/gi, level: 'warn',
     ko: '"내가 말했잖아"처럼 들려요.', en: 'Sounds like "I already told you".', fix: { ko: '빼 주세요', en: 'remove it' } },
+  { re: /\b(fuck\w*|shit\w*|damn|bitch|bullshit|asshole)\b/gi, level: 'danger',
+    ko: '영어 욕설이에요.', en: 'Swear word.', fix: { ko: '빼 주세요', en: 'remove it' } },
   { re: /\b(ridiculous|unacceptable|stupid|whatever|seriously|wtf)\b/gi, level: 'danger',
     ko: '화나거나 무시하는 말이에요.', en: 'Angry or dismissive word.', fix: { ko: '빼 주세요', en: 'remove it' } },
   { re: /\bgive me\b|\bI want\b/gi, level: 'warn',
     ko: '요구하는 느낌이에요.', en: 'Sounds demanding.', fix: { ko: '"Could you send me" / "I would like"', en: '"Could you send me" / "I would like"' } },
   // Vietnamese
+  { re: /(^|\s)(đm|dm|vl|vcl|vkl|đéo|địt|đcm|dcm)(?=\s|$|[,.!?])/gi, level: 'danger',
+    ko: '베트남어 욕설이에요.', en: 'Vietnamese swear word.', fix: { ko: '빼 주세요', en: 'remove it' } },
   { re: /(^|\s)(mày|tao|bọn mày)(?=\s|$|[,.!?])/gi, level: 'danger',
     ko: '베트남어에서 무례한 호칭이에요.', en: 'Rude pronoun in Vietnamese.', fix: { ko: '"bạn" / "mình"', en: '"bạn" / "mình"' } },
 ];
@@ -90,6 +96,15 @@ const BANMAL_RULE: ToneRule = {
   en: 'This sentence ends in 반말 (casual speech), which is rude to anyone but a friend.',
   fix: { ko: '"-요" 또는 "-습니다"로 끝내기', en: 'end with "-요" or "-습니다"' },
 };
+
+// "-습니까 / -ㅂ니까" is polite; other "-니까" ("짜증나니까", "했으니까") is casual.
+function isFormalQuestion(s: string): boolean {
+  if (!/니까$/.test(s)) return false;
+  const prev = s.slice(-3, -2);
+  if (prev === '습') return true;
+  const code = prev.charCodeAt(0);
+  return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 === 17; // final consonant ㅂ
+}
 
 export function checkTone(text: string, recipient: RecipientType): ToneFinding[] {
   const formal = recipient === 'professor' || recipient === 'boss' || recipient === 'customer';
@@ -118,13 +133,14 @@ export function checkTone(text: string, recipient: RecipientType): ToneFinding[]
     while ((m = re.exec(text))) {
       const sentence = m[0].replace(/[\s.?!;~ㅋㅎㅠ]+$/g, '');
       if (!/[가-힣]$/.test(sentence)) continue;
-      if (/(요|니다|니까|세요|시오|죠|다)$/.test(sentence)) continue;
+      if (/(요|니다|세요|시오|죠|다)$/.test(sentence) || isFormalQuestion(sentence)) continue;
       const end = m.index + sentence.length;
       const last = sentence.split(/\s+/).pop() || '';
       found.push({ start: end - last.length, end, str: last, rule: BANMAL_RULE });
     }
   }
-  found.sort((a, b) => a.start - b.start || b.end - a.end);
+  // same start: a specific rule (e.g. 짜증) wins over the general 반말 check
+  found.sort((a, b) => a.start - b.start || Number(a.rule === BANMAL_RULE) - Number(b.rule === BANMAL_RULE) || b.end - a.end);
   const out: ToneFinding[] = [];
   let lastEnd = -1;
   for (const f of found) {

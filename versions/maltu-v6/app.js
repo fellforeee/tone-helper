@@ -58,21 +58,32 @@
       while ((m = re.exec(text))) {
         const sentenceText = m[0].replace(/[\s.?!;~ㅋㅎㅠ]+$/g, '');
         if (!/[가-힣]$/.test(sentenceText)) continue;
-        if (/(요|니다|니까|세요|시오|죠|다)$/.test(sentenceText)) continue;
+        if (/(요|니다|세요|시오|죠|다)$/.test(sentenceText) || isFormalQuestion(sentenceText)) continue;
         const end = m.index + sentenceText.length;
         const last = sentenceText.split(/\s+/).pop();
         found.push({
           start: end - last.length, end, str: last,
-          rule: { level: 'danger', ko: '반말로 끝나는 문장이에요. 친구가 아닌 사람에게는 실례예요.', en: 'This sentence ends in 반말 (casual speech), which is rude to anyone but a friend.', fix: { ko: '"-요" 또는 "-습니다"로 끝내기', en: 'end with "-요" or "-습니다"' } },
+          rule: { banmal: true, level: 'danger', ko: '반말로 끝나는 문장이에요. 친구가 아닌 사람에게는 실례예요.', en: 'This sentence ends in 반말 (casual speech), which is rude to anyone but a friend.', fix: { ko: '"-요" 또는 "-습니다"로 끝내기', en: 'end with "-요" or "-습니다"' } },
         });
       }
     }
-    found.sort((a, b) => a.start - b.start || b.end - a.end);
+    // same start: a specific rule (e.g. 짜증) wins over the general 반말 check
+    found.sort((a, b) => a.start - b.start || Number(!!a.rule.banmal) - Number(!!b.rule.banmal) || b.end - a.end);
     const out = [];
     let lastEnd = -1;
     for (const f of found) { if (f.start >= lastEnd) { out.push(f); lastEnd = f.end; } }
     return out;
   }
+
+  // "-습니까 / -ㅂ니까" is polite; other "-니까" ("짜증나니까", "했으니까") is casual.
+  function isFormalQuestion(s) {
+    if (!/니까$/.test(s)) return false;
+    const prev = s.slice(-3, -2);
+    if (prev === '습') return true;
+    const code = prev.charCodeAt(0);
+    return code >= 0xac00 && code <= 0xd7a3 && (code - 0xac00) % 28 === 17; // final consonant ㅂ
+  }
+  
 
   function facts(text) {
     const set = [];

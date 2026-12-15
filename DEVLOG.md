@@ -349,7 +349,7 @@ I thought about adding a Chinese and Japanese interface (or Chinese/Japanese bac
 3. Every new language adds ~50 UI strings + FAQ + example titles to maintain.
 If I continue after the class, the first one to add would be Chinese back-translation (Chinese and Vietnamese students are big groups in Korea; I should check the latest numbers), or a Vietnamese interface, which I can check myself.
 
-### MalTu v6: a new build without any AI API (made by Claude), 2026-12-05
+### MalTu v6: a new build without any AI API, 2026-12-05
 **Why:** the Gemini versions kept hitting the same walls: free quota (about 20 requests per day per model), 503 "high demand", API keys that were hard to set up (Netlify) and the proxy error in AI Studio. Also, "messages are not stored" was only half true, because every message went to Google. I asked Claude to forget the Gemini app and build its own site from what I learned in v1–v5, **with no API at all**.
 
 **Code:** `versions/maltu-v6/` (index.html, style.css, templates.js, data.js, app.js). No server, no build step, no key. Open `index.html`, or host it anywhere static (e.g. GitHub Pages).

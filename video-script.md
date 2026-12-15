@@ -6,7 +6,7 @@
 - **`[ ]`:** chỗ tự điền. Không có thì xoá câu đó, đừng bịa.
 - ⚠️ **Không mở** trang API key hay Secrets của AI Studio.
 
-Ảnh có sẵn (đã gửi kèm): A, B = danh sách từ bỏ sót · C = AI vẫn gợi ý "진짜 짜증나네" · E = FAQ hai cột bị lệch (không bắt buộc) · F = giao diện v1 (1 ô, 1 nút) · G = câu mình nhờ agent, còn ghi "server is not running" (đoán sai) · H = agent tìm ra nguyên nhân thật (proxy).
+Ảnh có sẵn (đã gửi kèm): A, B = danh sách từ bỏ sót · C = AI vẫn gợi ý "진짜 짜증나네" · E = FAQ hai cột bị lệch (không bắt buộc) · F = giao diện v1 (1 ô, 1 nút) · G = câu mình nhờ agent, còn ghi "server is not running" (đoán sai) · H = agent tìm ra nguyên nhân thật (proxy) · I = v1 hiện nguyên lỗi 503 tiếng Anh màu đỏ (ảnh "trước").
 
 ---
 
@@ -141,7 +141,8 @@ Nên nói 5 lỗi: 4 lỗi chính mỗi lỗi khoảng 22 giây, lỗi 5 khoản
 > **AI가 틀린 부분:** Claude는 서버가 실행되지 않았다고 했고, 저도 그 말을 믿고 AI Studio 에이전트에게 서버를 다시 켜 달라고 부탁했습니다. 하지만 서버는 켜져 있었습니다.
 > **원인:** AI Studio 에이전트에게 실제 환경을 확인하게 하니, 진짜 원인이 나왔습니다. Gemini가 바쁠 때 오류(503)를 보내면, AI Studio 앞의 프록시가 그것을 HTML 페이지로 바꿔서, 앱이 읽을 수 없었습니다.
 > **수정:** 이런 오류는 앱이 읽을 수 있는 형식으로 바꿔 보내고, 사용자에게는 "지금 Gemini 사용자가 많아요", "오늘 사용량 한도에 도달했어요" 같은 한국어 안내를 보여 주게 했습니다.
-> **확인:** 지금은 오류가 나도 무슨 일인지 한국어로 알려 줍니다.
+**🎥 Ảnh I (v1: lỗi 503 tiếng Anh nguyên văn) → cạnh đó ảnh v5 với thông báo "지금 Gemini 사용자가 많아요. 잠시 후 다시 시도해 주세요." (chụp khi gặp lỗi thật; không có thì chỉ show ảnh I).**
+> **확인:** 예전에는 이렇게 영어 오류가 그대로 나왔지만, 지금은 무슨 일인지 한국어로 짧게 알려 줍니다.
 
 **🎥 (Tuỳ chọn) `server.ts` dòng 457 (`upstreamStatus`).**
 

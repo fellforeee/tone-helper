@@ -335,6 +335,7 @@ This probably also explains the first `<!doctype` error in v1.
 
 ### Gemini "high demand" (503) + decision: no Chinese/Japanese, 2026-12-04
 **What happened:** rewriting failed with `This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.`
+- **Screenshot:** `screenshots/v1-raw-503-error.png` (v1 shows the raw English JSON error in red; v5 now shows a short Korean message instead).
 - **Cause:** HTTP 503 on Google's side: the model is overloaded because many people use it at the same time. Not a bug in my code.
 - **What already helps:** since v3 the server tries other models (`gemini-4-hydrogen` → `gemini-3.5-flash` → `-lite` → `flash-latest`), and since the proxy fix it returns 503 as JSON. If *all* models are busy, the only fix is to wait a few minutes.
 - **Checked (2026-12-15):** I downloaded the app from AI Studio as a zip. Its `server.ts` is the same as `versions/maltu-v5/server.ts` and still has `MODEL_CANDIDATES`, so when one model's daily limit (429) is used up, the next model is tried automatically.

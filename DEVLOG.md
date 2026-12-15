@@ -6,34 +6,14 @@
 >
 > 이름: NGUYEN NGOC LINH
 
-This log is the source for the video's "시행착오 / AI 활용 과정 / 배운 점" parts.
-Write an entry every time you change something, even small things. Take screenshots before and after.
-
 ---
 
 ## Problem definition (for 사회문제해결 bonus)
 - **Who:** international students and foreign workers in Korea
 - **Situation:** writing to professors, bosses, coworkers, customers, landlords (KakaoTalk, email)
 - **Why it's hard:** Korean speech levels (합쇼체/해요체/반말), indirect expressions; translators fix words but not tone; when upset, people send messages that hurt relationships
-- **My own experience:** (write a real example here: a message you or a friend sent that went badly)
-
----
-
-## Version template (copy this for each step)
-
-### vX: <what changed>, <date>
-**Goal of this step:**
-**What I asked the AI (prompt to Claude/Gemini, short):**
-**What changed in the code/prompt:**
-**Test results (test-messages.md):**
-
-| # | Score (1–5) | Problem seen |
-|---|---|---|
-| 1 | | |
-
-**AI mistake found:** (what went wrong, screenshot name)
-**How I fixed it / plan for next version:**
-**What I learned:**
+- **My own experience:** [ ]
+- **Inspiration:** ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). My differences: Korean speech levels, recipient types, meaning check in my language, and no invented content.
 
 ---
 
@@ -44,32 +24,7 @@ Write an entry every time you change something, even small things. Take screensh
 `Make this message polite in {language}: {message}`
 **What v1 does NOT tell the AI:** who the message is for, what must stay the same, what format to answer in.
 
-**Test results:** (fill in after running all 10 test messages)
-
-| # | Score (1–5) | Problem seen |
-|---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-| 6 | | |
-| 7 | | |
-| 8 | | |
-| 9 | | |
-| 10 | | |
-
-**Problems to look for** (tick the ones you really see, and screenshot them):
-- [ ] It gives several options, explanations or headings instead of ONE message I can copy
-- [ ] It uses the wrong speech level (it doesn't know if it's a professor or a coworker)
-- [ ] It adds things I never said (extra apologies, promises, offers)
-- [ ] It changes my meaning ("no" becomes "maybe")
-- [ ] It changes numbers or dates
-- [ ] It's way too long or too apologetic
-- [ ] Other:
-
-**AI mistakes found (with screenshot names):**
-**Plan for v2:**
+**Test results:** this Netlify v1 never produced a result (deploy and API key problems below). I tested v1 later in AI Studio: see "MalTu v1 test result (AI Studio)".
 
 ---
 
@@ -180,7 +135,8 @@ Good points: the Korean itself is natural, and the "Key changes" part is actuall
 
 ### MalTu v2: the full version Gemini made in AI Studio, 2026-12-03
 **What it is:** the original MalTu from AI Studio (code in `versions/maltu-v2-original/`).
-**How it was made:** (fill in honestly: the real prompt from AI Studio's chat history, OR `v2-upgrade-prompt.md` if I actually sent it)
+**How it was made:** Gemini built it in Google AI Studio Build. I had this full app first, then made v1 as a deliberately simple version of it, so I could compare.
+**Screenshot of v1 for comparison:** `screenshots/v1-simple-ui.png` (one box, one button, no recipient).
 **New in v2:**
 - Recipient (교수님 / 상사 / 집주인·고객센터 / 친구), with the right speech level
 - Tone 부드럽게 / 담백하게 / 단호하게, purpose (거절, 연장, 사과, 불만, 돈 요청, 추가 업무 거절)
@@ -189,26 +145,7 @@ Good points: the Korean itself is natural, and the "Key changes" part is actuall
 - Strict rules: no invented facts or apologies, keep the real request/refusal
 - Baseline mode = the v1 prompt, for before/after comparison; test bench to score 1–5
 
-**Fixes v1's problems?** (check with the same message `팀장님 왜 또 주말에 일 시켜요?`)
-- [ ] No raw Markdown
-- [ ] Clear versions to copy, no intro sentence
-- [ ] No added apology
-- [ ] Right speech level for the chosen recipient
-
-**Test results:** (same 10 test messages, baseline vs guided)
-
-| # | v1 (baseline) | v2 (guided) | Problem seen |
-|---|---|---|---|
-| 1 | 2 | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 | | | |
-| 8 | | | |
-| 9 | | | |
-| 10 | | | |
+**Test results:** v1 test #1 scored 2/5 (see above). Scores for all 10 messages: [ ]
 
 **Problems found when reviewing v2 (→ v3):**
 1. It can only write Korean. I want English too.
@@ -231,13 +168,7 @@ Good points: the Korean itself is natural, and the "Key changes" part is actuall
 
 **Small bug while building v3:** the new label "Landlord / Service · 집주인 · 고객센터" was too long and got cut off ("Landlord / S…"). I found it in a screenshot and shortened it to "집주인".
 
-**Test results:** (same 10 messages + try English output and the new recipients)
-
-| # | v2 | v3 | Problem seen |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+**Test results:** [ ]
 
 **Problem while testing v3: free daily limit (HTTP 429)**
 After about 20 rewrites, every request failed:
@@ -250,8 +181,7 @@ After about 20 rewrites, every request failed:
 
 **Bug I (with the AI) introduced in v3:** when I renamed the fields from `shortKorean` to `shortText` (so they can be English), rule 7 in the prompt still used the old names. The AI found it while adding the fallback. Fixed. Lesson: when renaming something, search for every place it's used.
 
-**Native speaker check of "why it changed" notes:** (who checked, what was wrong)
-**Plan for v4:**
+**Native speaker check of "why it changed" notes:** [ ]
 
 ---
 
@@ -275,16 +205,16 @@ Lesson: think about each part separately ("who is this for?") instead of hiding 
 Users had to pick a recipient, a tone and a purpose before rewriting. Sometimes you just want "make it polite".
 **Fix:** new first recipient **"General / Not sure" (일반 존댓말)**: standard polite 해요체 that is safe for almost anyone. The page now starts empty with General + 담백하게 (neutral) + 일반 (general) already selected, so you can just paste and click.
 
-**Test results:** (fill in)
+**Test results:**
+- Open page normally: examples visible, no scoring table, no baseline switch → OK (automated browser test)
+- Click logo 5×: DEV badge, tools appear; reload keeps it; 5 more clicks hide it → OK (automated browser test)
+- General mode with real Gemini: [ ]
 
-| Test | Result |
-|---|---|
+---|---|
 | Open page normally: examples visible, no scoring table, no baseline switch | |
 | Click logo 5×: DEV badge, tools appear | |
 | General mode, message #1 | |
 | General mode, an English draft | |
-
-**Plan for v5:**
 
 ---
 
@@ -316,19 +246,6 @@ Rewrote it the way Korean apps actually talk: short, 해요체, natural words in
 
 Lesson: a correct translation is not the same as natural Korean. AI first translated literally; I had to ask for "how a Korean app would say it".
 Only `src/i18n.ts` changed.
-
-**v5.1, Korean text was not natural + title too long:** when I read the Korean UI myself, it sounded like a translation, and the title was very long for Korean
-("화난 한국어나 서툰 외국어 초안을 차분하고 정확한 한국어·영어로 바꿔 드려요.", 2 lines on a big screen).
-I asked the AI to rewrite the Korean like a real Korean app (short, friendly 해요체, not word-for-word from English). Examples:
-
-| Before (v5) | After (v5.1) |
-|---|---|
-| 화난 한국어나 서툰 외국어 초안을 차분하고 정확한 한국어·영어로 바꿔 드려요. | 욱하는 메시지, 정중하게 바꿔 드려요 |
-| 원래 메시지 (한국어 또는 다른 언어) | 보내고 싶은 말 |
-| 받는 사람 (높임말 수준) | 누구에게 보내나요? |
-| 자연스러운 한국어로 바꾸기 | 한국어로 다듬기 |
-| 이 설명은 AI가 쓴 것이라 틀릴 수 있어요… | AI가 쓴 설명이라 틀릴 수 있어요… |
-| 집주인 보증금 반환 지연 | 보증금을 안 돌려주는 집주인 |
 
 Also in Korean mode: purpose chips show only Korean (거절, 사과…) and the speech-level hint shows only the Korean part, so it's less cluttered. The FAQ was rewritten in the same casual style.
 Lesson: a correct translation is not the same as natural UI text. UI text should be short and sound like the people who use it.
@@ -389,16 +306,13 @@ Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FA
 
 **FAQ layout:** with 9 questions in two columns, the long legal answer left a big empty gap next to it. Changed to one column where you click a question to open it (accordion, same style as the "이렇게 바꿨어요" dropdown). Also fixed an old line in the privacy answer: it still talked about the "Trial & Error table", which normal users can't see since v4. It now says feedback (👍/👎) is saved only in the browser.
 
-**English UI text rewritten:** the English hero ("Calibrated for Korean speech levels, strict number preservation…") sounded like a technical spec, not an app. Rewrote it in plain words to match the Korean: "Wrote it angry? Send it polite." Also simplified labels ("Sending to (Speech level)" → "Who is it for?", "Back-translation & notes" → "Explain the meaning in", "Rewrite in Natural Korean" → "Rewrite in Korean"). Same lesson as the Korean text: AI-written UI text needs a human read-through.
-
 **English text was weird (my feedback):** the old hero "Calibrated for Korean speech levels, strict number preservation, and clear back-translations…" sounded like a technical spec, and the FAQ used Korean terms with no explanation ("Sending casual 반말 or overly blunt 해요체…"). Found that this hero still came from the old `RewriterWorkspace.tsx` in AI Studio (v5 already has the plain "Wrote it angry? Send it polite."). Fix: replaced that file, rewrote the English FAQ in plain words, and every Korean term in English mode now comes as "English meaning (Korean)", e.g. "casual speech (반말)", "Most formal (하십시오체)".
 
-**To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. (who checked, what changed)
+**To check:** the Korean UI text was written with AI help → ask a Korean friend if it sounds natural. [ ]
 
-**Test results:** (fill in)
+**Test results:** [ ] (Korean friend's opinion of the UI text)
 
-| Test | Result |
-|---|---|
+---|---|
 | Switch to 한국어: whole page in Korean | |
 | Reload: stays in Korean | |
 | 한국어 UI + "Rewrite in English" still gives English results | |
@@ -412,6 +326,7 @@ Lesson: when the FAQ and the screen disagree, fix one of them. Here I hid the FA
 **What the AI Studio agent found (right):** the server WAS running. When Gemini returned an error (e.g. 503 overloaded or 403), our server passed the same status to the browser. AI Studio puts a proxy (nginx with `proxy_intercept_errors on`) in front of the app, and it **replaces responses with status 403/502/503/504 by its own HTML error page**. So the page got HTML instead of our JSON error.
 **Fix:** for those statuses the server now answers with HTTP 500 + the JSON error (and `upstreamStatus` with the real code). For 503 it shows "Gemini is busy right now… try again in a minute". Tested with a fake 503: the page gets JSON with status 500.
 This probably also explains the first `<!doctype` error in v1.
+**Screenshots:** `screenshots/agent-prompt-wrong-guess.png` (my request to the agent still says "the Express server is not running", which was Claude's wrong guess) and `screenshots/agent-real-cause-proxy.png` (the agent's answer: map 403/502/503/504 to 500 so nginx `proxy_intercept_errors` stops replacing the JSON).
 **Lessons:**
 - Same symptom ≠ same cause. Both AIs looked at the same error; only the one that could see the real environment (proxy settings) found the cause.
 - Asking the agent "which files did you change, and what exactly?" turned a mystery fix into something I understand and could keep in my own code.
@@ -422,7 +337,7 @@ This probably also explains the first `<!doctype` error in v1.
 **What happened:** rewriting failed with `This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.`
 - **Cause:** HTTP 503 on Google's side: the model is overloaded because many people use it at the same time. Not a bug in my code.
 - **What already helps:** since v3 the server tries other models (`gemini-4-hydrogen` → `gemini-3.5-flash` → `-lite` → `flash-latest`), and since the proxy fix it returns 503 as JSON. If *all* models are busy, the only fix is to wait a few minutes.
-- **To check:** whether the `server.ts` running in AI Studio (the version the agent fixed) still has `MODEL_CANDIDATES`.
+- **Checked (2026-12-15):** I downloaded the app from AI Studio as a zip. Its `server.ts` is the same as `versions/maltu-v5/server.ts` and still has `MODEL_CANDIDATES`, so when one model's daily limit (429) is used up, the next model is tried automatically.
 - **Plan:** don't click many times (it may use up the free quota). Record the demo on a day it works, and keep a backup recording.
 - This goes in the video's 한계 (limits) part: the free API depends on Google's load.
 
@@ -461,17 +376,3 @@ If I continue after the class, the first one to add would be Chinese back-transl
 Fixed while testing: English intro was glued to the greeting ("Hello, This is…"); complaint alt said "문제가 계속돼서" for a one-time broken delivery; "못 내요" wasn't caught by the checker.
 
 **To do:** ask a Korean friend to read the templates (especially 반말 and 하십시오체 versions); score v6 on the same 10 tests and compare with v1 and v5.
-
----
-
-## Roadmap (ideas, update as you go)
-Inspiration: ColorME "Viết lại tin nhắn" (Vietnamese, customer messages). Cite it in the video description.
-My differences: Korean speech levels, recipient types (professor/boss/landlord), back-translation, learning notes for foreigners.
-
-- [ ] v2: add a "Sending to" choice (professor/boss/...) and fix v1's problems in the prompt: one message only, never add facts, keep numbers/dates/intent, correct speech level
-- [ ] v3: tone choice: 부드럽게 (soft) / 담백하게 (neutral) / 단호하게 (firm)
-- [ ] v4: JSON output, with 3 versions: 짧게 (short) / 자세히 (full) / 다른 표현 (alternative), plus copy buttons
-- [ ] v5: "why it changed" bullets + back-translation into my language
-- [ ] v6: purpose choice: 거절 (decline), 일정 연장 (extension), 사과 (apology), 불만 제기 (complaint), 돈 요청 (payment), 추가 업무 거절 (extra work)
-- [ ] v7: sample button, FAQ, "messages are not saved" note
-- [ ] Final: user test with friends, before/after score comparison

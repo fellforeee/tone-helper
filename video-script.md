@@ -6,7 +6,7 @@
 - **`[ ]`:** chỗ tự điền. Không có thì xoá câu đó, đừng bịa.
 - ⚠️ **Không mở** trang API key hay Secrets của AI Studio.
 
-Ảnh có sẵn (đã gửi kèm): A, B = danh sách từ bỏ sót · C = AI vẫn gợi ý "진짜 짜증나네" · E = FAQ hai cột bị lệch (không bắt buộc).
+Ảnh có sẵn (đã gửi kèm): A, B = danh sách từ bỏ sót · C = AI vẫn gợi ý "진짜 짜증나네" · E = FAQ hai cột bị lệch (không bắt buộc) · F = giao diện v1 (1 ô, 1 nút) · G = câu mình nhờ agent, còn ghi "server is not running" (đoán sai) · H = agent tìm ra nguyên nhân thật (proxy).
 
 ---
 
@@ -23,7 +23,7 @@
 
 ## 2. 접근 방법과 사용 도구 (0:30 ~ 1:00)
 
-🎥 GitHub `versions/` (v1 → v6) → DEVLOG cuộn nhanh.
+🎥 Ảnh F (v1: 1 ô, 1 nút) → GitHub `versions/` (v1 → v6) → DEVLOG cuộn nhanh.
 
 > 말투는 텍스트 문제라서, 이미지 분류 노트북 대신 LLM API로 웹 앱을 만들기로 했습니다.
 > 저는 처음부터 완성본을 만들지 않기로 정했습니다. 일부러 "정중하게 바꿔 줘" 한 줄만 있는 v1을 만들고, 직접 테스트해서 문제를 찾고 고치는 방식으로 진행했습니다. 모든 과정은 DEVLOG에 기록했습니다.
@@ -87,9 +87,9 @@ Mỗi lỗi kể theo **đúng 4 bước, lần nào cũng theo thứ tự này*
 - **수정:** mình quyết định sửa thế nào.
 - **확인:** sau khi sửa thì kết quả ra sao. Phải có bằng chứng trên màn hình (trước/sau).
 
-Nên nói 4 lỗi, mỗi lỗi khoảng 25 giây. Câu mở đầu:
+Nên nói 5 lỗi: 4 lỗi chính mỗi lỗi khoảng 22 giây, lỗi 5 khoảng 10 giây. Câu mở đầu:
 
-> 이 프로젝트에서 가장 많은 시간을 쓴 건 오류를 찾고 고치는 과정이었습니다. 네 가지를 소개하겠습니다.
+> 이 프로젝트에서 가장 많은 시간을 쓴 건 오류를 찾고 고치는 과정이었습니다. 다섯 가지를 소개하겠습니다.
 
 ---
 
@@ -135,10 +135,10 @@ Nên nói 4 lỗi, mỗi lỗi khoảng 25 giây. Câu mở đầu:
 
 ### 오류 4. AI도 원인을 틀림: "Unexpected token '<'" (v4~v5)
 
-**🎥 DEVLOG trên GitHub, mục "Real cause of 'Unexpected token <'" (bôi đen dòng lỗi). Nếu có ảnh chụp màn hình lỗi thật thì show ảnh đó trước.**
+**🎥 Ảnh G (câu nhờ agent, bôi đỏ "the Express server in server.ts is not running") → ảnh H (agent trả lời, bôi đỏ "map upstream 403, 502, 503, and 504 statuses to HTTP 500"). Không cần chụp lại lỗi.**
 
 > **발견:** 다듬기 버튼을 누르면 "Unexpected token '<'"라는 이해할 수 없는 오류가 났습니다.
-> **AI가 틀린 부분:** Claude는 서버가 실행되지 않았다고 했습니다. 하지만 확인해 보니 서버는 켜져 있었습니다.
+> **AI가 틀린 부분:** Claude는 서버가 실행되지 않았다고 했고, 저도 그 말을 믿고 AI Studio 에이전트에게 서버를 다시 켜 달라고 부탁했습니다. 하지만 서버는 켜져 있었습니다.
 > **원인:** AI Studio 에이전트에게 실제 환경을 확인하게 하니, 진짜 원인이 나왔습니다. Gemini가 바쁠 때 오류(503)를 보내면, AI Studio 앞의 프록시가 그것을 HTML 페이지로 바꿔서, 앱이 읽을 수 없었습니다.
 > **수정:** 이런 오류는 앱이 읽을 수 있는 형식으로 바꿔 보내고, 사용자에게는 "지금 Gemini 사용자가 많아요", "오늘 사용량 한도에 도달했어요" 같은 한국어 안내를 보여 주게 했습니다.
 > **확인:** 지금은 오류가 나도 무슨 일인지 한국어로 알려 줍니다.
@@ -146,6 +146,17 @@ Nên nói 4 lỗi, mỗi lỗi khoảng 25 giây. Câu mở đầu:
 **🎥 (Tuỳ chọn) `server.ts` dòng 457 (`upstreamStatus`).**
 
 > 이 경험으로, AI의 답도 그대로 믿지 않고 실제 환경에서 확인해야 한다는 것을 배웠습니다.
+
+---
+
+### 오류 5. 무료 사용량이 끝나면 앱이 멈춤 (v3) · ngắn, khoảng 10 giây
+
+**🎥 DEVLOG mục "Problem while testing v3: free daily limit (HTTP 429)" (bôi đen dòng `limit: 20`) → `server.ts` dòng 105 `MODEL_CANDIDATES`.**
+
+> **발견:** 테스트하다 보니 20번쯤 쓴 뒤 모든 요청이 429 오류로 멈췄습니다.
+> **원인:** 무료 Gemini는 모델 하나당 하루 약 20번만 쓸 수 있습니다.
+> **수정:** 한도는 모델마다 따로라서, 한 모델이 끝나면 다음 모델로 자동으로 바꾸게 했습니다.
+> **확인:** 첫 모델에 가짜 429 오류를 넣어 보니, 다음 모델로 정상적으로 결과가 나왔습니다.
 
 ---
 

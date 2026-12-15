@@ -37,33 +37,51 @@
 
 ## 3. 시연 (1:30 ~ 3:00)
 
-🎥 **Quay màn hình thật**, khoảng 4 lượt AI.
+🎥 **Quay màn hình thật**, giao diện 한국어, dùng khoảng 3-4 lượt AI. Zoom trình duyệt 110-125% cho chữ dễ đọc.
 
-**① 🎥 Bấm 예시 6번 "밀린 월급, 비자로 겁주는 사장님" → bấm 한국어로 다듬기**
+**① 🎥 Kéo xuống phần 예시 → bấm thẻ 6번 "밀린 월급, 비자로 겁주는 사장님"**
+🎥 Câu tự điền vào ô nhập, 받는 사람 tự chọn 사장님. Chỉ chuột vào gợi ý cách nói (높임말) hiện dưới nút người nhận.
 > 외국인 근로자가 월급을 못 받았는데 사장님이 비자로 겁주는 상황입니다.
+> 받는 사람을 고르면 어떤 말투를 써야 하는지 먼저 보여 줍니다.
+
+**🎥 Bấm nút "한국어로 다듬기" → chờ kết quả**
+🎥 Chỉ chuột lần lượt: dòng trên cùng (말투 · 입력 언어) → 3 bản 부드럽게 / 기본 / 짧게.
 > 버튼 하나로 세 가지 버전이 나옵니다. 부드럽게, 기본, 짧게입니다.
-> 단어만 바꾸는 게 아니라 한국 사람이 쓰는 순서로 다시 씁니다. 금액이나 날짜는 지어내지 않고 ○○로 비워 둡니다.
+> 단어만 바꾸는 게 아니라 한국 사람이 쓰는 순서로 다시 씁니다. 날짜나 이름처럼 제가 쓰지 않은 정보는 지어내지 않고 ○○로 비워 둡니다.
 
-**🎥 Mở dropdown 이렇게 바꿨어요**
-> 무엇을 왜 바꿨는지 볼 수 있습니다. 임금 체불에서는 "신고"가 아니라 "진정"이 맞는 말이라는 것도 알려 줍니다.
+**🎥 Chỉ chuột vào dòng "의미" dưới một bản, rồi dòng "그대로 둔 내용" ở cuối**
+> 각 버전 아래에는 뜻이 있어서, 한국어를 잘 몰라도 무슨 말인지 확인할 수 있습니다. 금액이나 기간 같은 핵심 정보는 그대로 둡니다.
 
-**② 🎥 Chỉ chuột vào phần tô vàng → bấm "노란 부분 빼고 복사"**
-> 노란색은 제가 쓰지 않았는데 AI가 제안한 부분입니다. 맞지 않으면 빼고 복사할 수 있습니다.
+**🎥 Bấm mở dropdown "이렇게 바꿨어요"**
+🎥 Chỉ vào dòng chữ đỏ gạch → chữ xanh (신고 → 진정), rồi dòng 💡 ở cuối.
+> 무엇을 왜 바꿨는지는 여기서 볼 수 있습니다. 임금 체불에서는 "신고"보다 "진정"이 맞는 말이라는 것도 알려 줍니다.
+> 마지막 팁에서는 1345 같은 상담 번호를 예시로 알려 줍니다. 결과를 약속하지는 않습니다.
+(Nếu kết quả thật không có 1345 hay 진정 thì bỏ câu đó, nói đúng cái đang hiện trên màn hình.)
 
-**③ 🎥 Gõ `그 여자애랑 왜 둘이 밥 먹었어? 폰 보여줘` → chọn 연인 → bấm**
+**② 🎥 Chỉ chuột vào phần tô vàng (thường ở bản 부드럽게) + dòng chữ cam bên dưới → bấm "노란 부분 빼고 복사"**
+> 노란색은 제가 쓰지 않았는데 AI가 제안한 부분입니다. 사실이 아니면 빼고 복사할 수 있습니다.
+(Nếu lần này không có phần vàng thì bỏ đoạn này, dùng ảnh chụp lần khác.)
+
+**③ 🎥 Xoá ô nhập → gõ `그 여자애랑 왜 둘이 밥 먹었어? 폰 보여줘` → chọn 연인 → bấm "한국어로 다듬기"**
 > 친구와 연인에게는 카카오톡처럼 자연스럽게 씁니다.
 > "폰 보여줘" 같은 통제하는 말은 정중하게 바꿔 주지 않고, 감정을 솔직하게 말하는 방법을 제안합니다.
 
-**④ 🎥 Bấm lại đúng câu đó → hiện "같은 내용이라 AI를 다시 쓰지 않고 보여 드려요"**
+**④ 🎥 Bấm lại "한국어로 다듬기" (không sửa gì) → chỉ vào nhãn xám "같은 내용이라 AI를 다시 쓰지 않고 보여 드려요"**
 > 같은 문장을 다시 누르면 AI를 쓰지 않아서 무료 사용량을 아낍니다.
+
+**(Tuỳ chọn, nếu còn thời gian) 🎥 Gõ 1 câu tiếng Việt → chọn 교수님 → bấm**
+🎥 Chỉ vào "입력: 베트남어".
+> 한국어가 아니어도 됩니다. 베트남어로 써도 한국어로 바꿔 줍니다.
 
 ---
 
 ## 4. 시행착오와 AI 활용 과정 (3:00 ~ 4:00)
 
-**🎥 `?dev=1` → Simple Prompt, chạy câu `팀장님 왜 또 주말에 일 시켜요?` → rồi Guided, cùng câu. Hoặc chụp sẵn 2 kết quả, đặt cạnh nhau.**
-> v1에 테스트해 보니 마크다운 기호가 그대로 나오고, 제가 하지도 않은 사과 "죄송하지만"을 넣었습니다. 그래서 받는 사람을 고르고, 없는 사과나 약속은 넣지 않는 규칙을 만들었습니다.
+**🎥 Bấm logo "MalTu" 5 lần (AI Studio không có thanh địa chỉ để gõ `?dev=1`) → chọn "Simple Prompt" → gõ `팀장님 왜 또 주말에 일 시켜요?` → "Simple Prompt로 실행하기". Sau đó chọn "Guided Studio", cùng câu, bấm.**
+🎥 Cách dễ hơn: chụp sẵn 2 kết quả, ghép cạnh nhau (trái: Simple Prompt, phải: Guided).
+> v1처럼 한 줄 명령만 보내 보면, 마크다운 기호가 그대로 나오고 제가 하지도 않은 사과를 넣었습니다. 그래서 받는 사람을 고르고, 없는 사과나 약속은 넣지 않는 규칙을 만들었습니다.
 > [점수를 매겼다면: 10개 문장 평균 v1 ○점 → v5 ○점]
+(Quay xong bấm logo 5 lần nữa để tắt dev mode.)
 
 **🎥 Ảnh A rồi B**
 > 처음에는 AI 없이 단어 목록으로 욕설을 찾는 기능도 만들었습니다. 그런데 제가 테스트해 보니 "자쯩" 같은 오타는 놓치고, 목록을 늘리면 "시발점" 같은 정상 단어까지 잡을 것 같았습니다. 그래서 v5에서는 빼기로 결정했습니다.
@@ -71,13 +89,13 @@
 **🎥 Ảnh C**
 > AI에게 고칠 부분을 물었더니, 친구에게 보낼 문장인데도 "진짜 짜증나네"처럼 여전히 감정적인 표현을 제안했습니다. 이걸 보고 규칙을 고쳤습니다.
 
-**🎥 Màn hình MalTu: kết quả có phần tô vàng**
+**🎥 Quay lại kết quả ví dụ 6 ở phần 3: chỉ vào phần tô vàng**
 > 저는 결과가 단어만 바뀌는 게 아니라 한국 사람처럼 말투와 흐름까지 바뀌어야 한다고 생각했습니다.
 > 처음 받은 세 버전은 길이만 다르고 거의 같아서, 접근 방식이 다르게 바꾸도록 했습니다.
 > 그런데 더 자연스럽게 쓰게 하니, AI가 예시를 만들면서 "배송 중 파손은 판매자 책임"이라는 법이나 사용자가 말하지 않은 할 일을 덧붙이려고 했습니다.
 > 그래서 사용자가 말하지 않은 내용은 넣지 않게 하고, AI가 제안한 부분은 노란색으로 표시하게 했습니다.
 
-**🎥 (không cần ảnh, hoặc ảnh 2 nút cũ nếu có)**
+**🎥 GitHub: mở `versions/maltu-v5/server.ts`, cuộn tới phần quy tắc (`buildGuidedPrompt`) hoặc mục v5 trong DEVLOG**
 > 또 버튼이 두 개일 때는 한 번 쓰는 데 사용량이 두 번 들어서, 한 번에 설명과 세 버전을 받도록 바꿨습니다.
 
 ---
@@ -119,7 +137,9 @@ NGUYEN NGOC LINH (2024106121)
 
 ## Trước khi quay
 
-- [ ] Thay file mới nhất vào AI Studio, chạy thử 1 lần.
+- [ ] Code trong AI Studio đã khớp bản v5 trên GitHub. Có thể xoá 2 file thừa không dùng nữa: `src/components/ToneCheckSection.tsx`, `src/data/ToneRules.tsx` (không xoá cũng không sao).
+- [ ] Chạy thử 1 lần, để giao diện ở 한국어.
+- [ ] Free Gemini ~20 lượt/ngày/model: tập trước ít thôi, để dành lượt cho lúc quay.
 - [ ] Chạy trước 3 câu demo. Câu nào AI làm sai thì chụp lại, thêm vào phần 4.
 - [ ] Chụp sẵn kết quả v1 (Simple Prompt) và v5 cùng một câu.
 - [ ] Điền hoặc xoá các chỗ `[ ]`.

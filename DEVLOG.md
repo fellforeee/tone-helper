@@ -188,8 +188,8 @@ After about 20 rewrites, every request failed:
 ### MalTu v4: hide developer tools + "General" mode, 2026-12-03
 **Code:** `versions/maltu-v4/`. Changed: `server.ts`, `src/App.tsx`, `src/types/rewrite.ts`, `src/data/presets.ts`, `src/components/Header.tsx`, `src/components/RewriterWorkspace.tsx`, `src/components/TestBenchSection.tsx`.
 
-**Problem 1, AI mixed developer tools into the product:**
-Gemini added "Test Cases" + "Trial & Error Evaluation Log" and the "Simple Prompt (Baseline)" switch to the main page.
+**Problem 1, developer tools were visible to everyone:**
+In v2–v3, "Test Cases" + "Trial & Error Evaluation Log" and the "Simple Prompt (Baseline)" switch were on the main page (screenshot: `screenshots/v2-v3-dev-tools-visible.png`). I used them myself while building and didn't think about hiding them in the published version.
 These are tools for *me* to test and compare versions. A real user (a student writing to a professor) doesn't need them, and they make the page confusing.
 My decision: my official test record is this DEVLOG, not the website.
 **Fix:** they are hidden by default. They show only with `?dev=1` in the URL, or after **clicking the "MalTu" logo 5 times** (a "DEV" badge appears; click 5 times again to turn off). I needed the logo trick because the AI Studio preview has no address bar, so I can't type `?dev=1` there.

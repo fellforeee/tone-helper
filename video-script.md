@@ -21,21 +21,23 @@
 
 ---
 
-## 2. 접근 방법과 사용 도구 (0:30 ~ 1:30)
+## 2. 접근 방법과 사용 도구 (0:30 ~ 1:00)
 
 🎥 GitHub `versions/` (v1 → v6) → DEVLOG cuộn nhanh.
 
 > 말투는 텍스트 문제라서, 이미지 분류 노트북 대신 LLM API로 웹 앱을 만들기로 했습니다.
 > 저는 처음부터 완성본을 만들지 않기로 정했습니다. 일부러 "정중하게 바꿔 줘" 한 줄만 있는 v1을 만들고, 직접 테스트해서 문제를 찾고 고치는 방식으로 진행했습니다. 모든 과정은 DEVLOG에 기록했습니다.
 
-🎥 (không cần ảnh, nói tiếp)
+🎥 (không cần ảnh, nói tiếp. Thiếu thời gian thì bỏ câu Netlify.)
 
 > 처음에는 Netlify에 올렸지만 설정 문제로 시간을 너무 많이 써서, Google AI Studio로 옮기기로 결정했습니다.
 > 코딩에는 Claude와 AI Studio의 Gemini를 썼습니다. 하지만 AI가 만든 결과를 그대로 쓰지 않고, 제가 직접 써 보고 이상한 점을 찾아서 고치게 했습니다.
 
 ---
 
-## 3. 시연 (1:30 ~ 3:00)
+## 3. 시연 (1:00 ~ 2:15)
+
+Phần này cần gọn. Bắt buộc: ①, ②, ③. Mục ④ và câu tiếng Việt chỉ thêm nếu còn thời gian.
 
 🎥 **Quay màn hình thật**, giao diện 한국어, dùng khoảng 3-4 lượt AI. Zoom trình duyệt 110-125% cho chữ dễ đọc.
 
@@ -75,28 +77,90 @@
 
 ---
 
-## 4. 시행착오와 AI 활용 과정 (3:00 ~ 4:00)
+## 4. 시행착오와 AI 활용 과정 (2:15 ~ 4:00) · PHẦN QUAN TRỌNG NHẤT
 
-**🎥 Bấm logo "MalTu" 5 lần (AI Studio không có thanh địa chỉ để gõ `?dev=1`) → chọn "Simple Prompt" → gõ `팀장님 왜 또 주말에 일 시켜요?` → "Simple Prompt로 실행하기". Sau đó chọn "Guided Studio", cùng câu, bấm.**
-🎥 Cách dễ hơn: chụp sẵn 2 kết quả, ghép cạnh nhau (trái: Simple Prompt, phải: Guided).
-> v1처럼 한 줄 명령만 보내 보면, 마크다운 기호가 그대로 나오고 제가 하지도 않은 사과를 넣었습니다. 그래서 받는 사람을 고르고, 없는 사과나 약속은 넣지 않는 규칙을 만들었습니다.
-> [점수를 매겼다면: 10개 문장 평균 v1 ○점 → v5 ○점]
-(Quay xong bấm logo 5 lần nữa để tắt dev mode.)
+Phần này được chấm **시행착오 2점 + 분석 2점**, và đề yêu cầu "AI가 틀린 경우 1개 이상". Vì vậy cho nó gần 2 phút, cắt bớt phần 2 và 3.
 
-**🎥 Ảnh A rồi B**
-> 처음에는 AI 없이 단어 목록으로 욕설을 찾는 기능도 만들었습니다. 그런데 제가 테스트해 보니 "자쯩" 같은 오타는 놓치고, 목록을 늘리면 "시발점" 같은 정상 단어까지 잡을 것 같았습니다. 그래서 v5에서는 빼기로 결정했습니다.
+Mỗi lỗi kể theo **đúng 4 bước, lần nào cũng theo thứ tự này**:
+- **발견:** mình phát hiện bằng cách nào (mình tự test câu gì).
+- **원인:** vì sao lỗi xảy ra.
+- **수정:** mình quyết định sửa thế nào.
+- **확인:** sau khi sửa thì kết quả ra sao. Phải có bằng chứng trên màn hình (trước/sau).
 
-**🎥 Ảnh C**
-> AI에게 고칠 부분을 물었더니, 친구에게 보낼 문장인데도 "진짜 짜증나네"처럼 여전히 감정적인 표현을 제안했습니다. 이걸 보고 규칙을 고쳤습니다.
+Nên nói 4 lỗi, mỗi lỗi khoảng 25 giây. Câu mở đầu:
 
-**🎥 Quay lại kết quả ví dụ 6 ở phần 3: chỉ vào phần tô vàng**
-> 저는 결과가 단어만 바뀌는 게 아니라 한국 사람처럼 말투와 흐름까지 바뀌어야 한다고 생각했습니다.
-> 처음 받은 세 버전은 길이만 다르고 거의 같아서, 접근 방식이 다르게 바꾸도록 했습니다.
-> 그런데 더 자연스럽게 쓰게 하니, AI가 예시를 만들면서 "배송 중 파손은 판매자 책임"이라는 법이나 사용자가 말하지 않은 할 일을 덧붙이려고 했습니다.
-> 그래서 사용자가 말하지 않은 내용은 넣지 않게 하고, AI가 제안한 부분은 노란색으로 표시하게 했습니다.
+> 이 프로젝트에서 가장 많은 시간을 쓴 건 오류를 찾고 고치는 과정이었습니다. 네 가지를 소개하겠습니다.
 
-**🎥 GitHub: mở `versions/maltu-v5/server.ts`, cuộn tới phần quy tắc (`buildGuidedPrompt`) hoặc mục v5 trong DEVLOG**
-> 또 버튼이 두 개일 때는 한 번 쓰는 데 사용량이 두 번 들어서, 한 번에 설명과 세 버전을 받도록 바꿨습니다.
+---
+
+### 오류 1. 규칙 없는 AI가 없는 사과를 넣음 (v1 → v2)
+
+**🎥 Ảnh ghép 2 bên, cùng câu `팀장님 왜 또 주말에 일 시켜요?`. Bên trái là Simple Prompt, bên phải là Guided. Khoanh đỏ chữ "죄송하지만" và dấu `**` ở bên trái.**
+(Lấy ảnh: bấm logo 5 lần → Simple Prompt → chạy → chụp, rồi Guided → chạy → chụp.)
+
+> **발견:** 처음에 "정중하게 바꿔 줘" 한 줄만 있는 v1을 만들고, 화난 메시지 10개로 직접 테스트했습니다. 그런데 제가 하지도 않은 사과 "죄송하지만"을 넣고, 마크다운 기호가 그대로 나왔습니다.
+> **원인:** AI는 누구에게 보내는지, 무엇을 바꾸면 안 되는지 몰랐습니다.
+> **수정:** 받는 사람을 고르게 하고, 없는 사과, 약속, 정보는 넣지 말라는 규칙을 만들었습니다.
+> **확인:** 같은 문장을 다시 넣으니 사과 없이, 팀장님께 맞는 높임말로 나왔습니다. [점수를 매겼다면: 평균 ○점 → ○점]
+
+---
+
+### 오류 2. 단어 목록은 오타와 문맥을 못 잡음 (v5)
+
+**🎥 Ảnh A → ảnh B (chỗ ghi "무례한 표현 없음" với câu có 자쯩).**
+
+> **발견:** AI 없이 단어 목록으로 욕설을 찾는 기능을 만들었는데, 제가 "시발 자증나니까"처럼 오타를 넣어 보니 "무례한 표현 없음"이라고 나왔습니다.
+> **원인:** 목록에 있는 글자만 찾기 때문에, 오타나 새 표현, 문맥은 알 수 없습니다. 목록을 늘리면 "시발점" 같은 정상 단어까지 잡게 됩니다.
+> **수정:** 고민 끝에 단어 목록은 빼고, AI가 고칠 부분을 직접 찾게 했습니다. 대신 AI가 원문에 없는 부분을 지어내지 않도록, 원문에 실제로 있는 부분만 화면에 남기게 했습니다.
+> **확인:** 지금은 "이렇게 바꿨어요"에 원문에 있는 표현만 빨간 줄로 나옵니다.
+
+**🎥 Mở dropdown "이렇게 바꿨어요" ở kết quả ví dụ 6 (chữ đỏ gạch → chữ xanh).**
+
+---
+
+### 오류 3. 자연스럽게 쓰게 하니 AI가 내용을 지어냄 (v5)
+
+**🎥 Ảnh C ("진짜 짜증나네") → rồi kết quả có phần tô vàng + nút "노란 부분 빼고 복사".**
+
+> **발견:** AI에게 고칠 부분을 물었더니, 친구에게 보낼 문장인데도 "진짜 짜증나네"처럼 여전히 감정적인 말을 제안했습니다. 또 세 가지 버전은 길이만 다르고 거의 같았습니다.
+> **수정 1:** 단어만 바꾸지 말고 한국 사람처럼 순서와 말투까지 바꾸게 했습니다.
+> **새 문제:** 그러자 AI가 예시를 만들면서 "배송 중 파손은 판매자 책임" 같은 법이나, 제가 말하지 않은 할 일을 덧붙였습니다.
+> **원인:** 자연스럽게 쓰라고 할수록 AI는 빈 곳을 스스로 채웁니다.
+> **수정 2:** 할 수 있는 것, 표시해야 하는 것, 절대 안 되는 것으로 규칙을 나눴습니다. 사용자가 말하지 않은 제안은 "부드럽게"에만 넣고 노란색으로 표시해서, 빼고 복사할 수 있게 했습니다.
+> **확인:** 이제 기본과 짧게에는 제가 쓴 내용만 있고, 추가된 부분은 노란색으로 바로 보입니다.
+
+**🎥 (Tuỳ chọn, 3 giây) GitHub `versions/maltu-v5/server.ts`, dòng 296~303 (quy tắc "invent…", "ALLOWED ONLY IF MARKED").**
+
+---
+
+### 오류 4. AI도 원인을 틀림: "Unexpected token '<'" (v4~v5)
+
+**🎥 DEVLOG trên GitHub, mục "Real cause of 'Unexpected token <'" (bôi đen dòng lỗi). Nếu có ảnh chụp màn hình lỗi thật thì show ảnh đó trước.**
+
+> **발견:** 다듬기 버튼을 누르면 "Unexpected token '<'"라는 이해할 수 없는 오류가 났습니다.
+> **AI가 틀린 부분:** Claude는 서버가 실행되지 않았다고 했습니다. 하지만 확인해 보니 서버는 켜져 있었습니다.
+> **원인:** AI Studio 에이전트에게 실제 환경을 확인하게 하니, 진짜 원인이 나왔습니다. Gemini가 바쁠 때 오류(503)를 보내면, AI Studio 앞의 프록시가 그것을 HTML 페이지로 바꿔서, 앱이 읽을 수 없었습니다.
+> **수정:** 이런 오류는 앱이 읽을 수 있는 형식으로 바꿔 보내고, 사용자에게는 "지금 Gemini가 바빠요", "오늘 사용량 한도에 도달했어요" 같은 한국어 안내를 보여 주게 했습니다.
+> **확인:** 지금은 오류가 나도 무슨 일인지 한국어로 알려 줍니다.
+
+**🎥 (Tuỳ chọn) `server.ts` dòng 457 (`upstreamStatus`).**
+
+> 이 경험으로, AI의 답도 그대로 믿지 않고 실제 환경에서 확인해야 한다는 것을 배웠습니다.
+
+---
+
+### Nếu còn thời gian: một quyết định không phải sửa lỗi kỹ thuật
+
+**🎥 Kết quả "폰 보여줘" (연인) ở phần 3.**
+> 원래 규칙대로라면 "폰 보여줘"도 정중하게 바꿔 줄 뻔했습니다. 하지만 통제하는 말을 예쁘게 포장하는 건 맞지 않다고 판단해서, 감정을 솔직하게 말하도록 제안하게 바꿨습니다.
+
+---
+
+### Mẹo để được điểm phần này
+- **Phải có bằng chứng.** Lỗi nào có ảnh trước/sau thì kể. Lỗi nào không có ảnh thì show DEVLOG, đừng nói suông.
+- Luôn dùng chữ **"제가 테스트해 보니"** và **"제가 판단해서"**: lỗi do mình phát hiện, cách sửa do mình chọn.
+- **Đừng giấu chỗ chưa sửa xong.** Ví dụ: AI vẫn có thể sai tiếng Hàn. Để phần này sang 한계 ở mục 5, như vậy được thêm điểm 분석.
+- Câu nào trên kia không đúng với điều bạn thật sự làm thì xoá, đừng nói.
 
 ---
 
